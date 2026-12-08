@@ -65,10 +65,13 @@
   result?: DayResult
 }
 ```
-- `Block`：`{ id, type: BlockType, start: 'HH:MM', end: 'HH:MM', taskId?, label }`
+- `Block`：`{ id, type: BlockType, start: 'HH:MM', end: 'HH:MM', taskId?, templateId?, label }`
+  - `end` は `'24:00'` もあり。日をまたぐ予定は当日分と翌朝分に分けて置く
+  - `blocks` が未定義の日は、F03 がテンプレートから生成する（他機能は blocks を入れずに Day を作ること）
+  - タスクのブロック（`taskId` あり）は `task.plannedStart` と `estimateMin` から F03 が作り直す。回復クエストは type が rest/sleep/meal になる
 - `BlockType`：`'sleep' | 'commute' | 'meal' | 'work' | 'family' | 'free' | 'task' | 'rest'`
   - `free` は「余白」。意図した時間として数える
-- `LogEntry`：`{ type: BlockType, start: ISO, end: ISO, taskId? }`
+- `LogEntry`：`{ type: BlockType, start: ISO, end: ISO | null, taskId? }`（`end: null` は戦闘中＝記録中）
 - `DayResult`：`{ defeated, points, intendedRatio, planRate, recoveryScore, rank: 'S'|'A'|'B' }`
 
 ## Week

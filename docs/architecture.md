@@ -131,4 +131,6 @@ export function init({ store, bus, router, time, config, ui }) {
 | `#/mountain` | F06 mountain | 今週の山と標高 |
 | `#/result` | F05 result | 夜のリザルト・記録 |
 
+F03の予定と実績のタイムラインは `features/daymap/timeline.js` の `renderTimeline(el, { date, mode: 'compare' })` で他の画面（F05）にも置ける（解除関数を返す）。
+
 F01のクエスト登録UIは、F03の画面から呼ばれる部品（`features/quest/ui.js` の `mountQuestPanel(el)`）として提供する。F03が未完成の間は、F01が仮の `#/quests` 画面を登録して動作確認してよい。
