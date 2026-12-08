@@ -15,6 +15,7 @@
 | F08 | 相棒キャラ「ドット」 | F08-dot.md | `features/dot/` | F00（イベントのみ） | 12/10〜12 | ✅ 完了 | 右下に常駐（バトル画面では右上）。表情8種＋セリフ集 `lines.js`。他機能からは `dot:say {text, mood?, ms?}`（mood: normal/ready/joy/tense/sweat/sleep/guide/tired）。セリフは待ち行列で重ならない。設定 `settings.dotLines` のON/OFF画面はF09で。sw.js の ASSETS に dot の logic.js/lines.js/ui.js/dot.css 追加はF09で。成長パーツはPhase 2 |
 | F09 | 公開（GitHub Pages）・仕上げ | F09-release.md | 全体（新規 `features/settings/`） | 全部 | 12/18 | ✅ 完了 | sw.js の ASSETS を全ファイル化（`tests/sw.test.js` が main.js からの読み込みを照合）・CACHE_VERSION v6。F01の仮タブ「クエスト」を削除（タブは5つ）。設定画面 `#/settings`（ヘッダー右の ⚙。効果音・振動・ドットのセリフ・修行中の画面点灯・データの書き出し/読み込み・最新版に更新）。起動画面（`assets/logo-splash.svg`、0.7秒）。幅400px以下ではヘッダーのロゴ文字を隠す。残り：iPhone実機でホーム画面追加・機内モード起動の確認（手順は docs/release.md） |
 | F10 | 修行クエスト（時間を積み上げる型） | F10-stack.md | `features/quest/`・`features/battle/` | F01, F02 | — | ✅ 完了 | 登録欄の「⏳ 修行」＋目標30/60/90/120分。タイトル（`1時間`・`90分`・勉強/練習など）から自動提案（「自動提案 ✕」で外せる）。修行画面は積んだ時間／目標と下から満ちるゲージ、15分ごとの節目、目標到達の演出、おかわり（+50%まで）。重さは積んだ時間で決め直す（`task.weight` を上書き・元は `weightPlanned`）ので F04・F06 は無改修。ドットに修行用のセリフ（F08 の lines/logic に3場面追加）。画面スリープ防止は修行では既定OFF（画面のスイッチで `settings.stackKeepAwake`）。新しいファイルは tests/stack.test.js だけ（sw.js の変更なし。CACHE_VERSION の更新はF09で） |
+| F11 | ドットの声（音声のお知らせ） | F11-voice.md | `features/voice/` | F02, F08, F10 | 12/9 | ✅ 完了 | クエスト中、半分・あと5分・あと1分・時間・延長（5/15/30分）を声で。修行は15分ごとの節目・目標5分前・達成・おかわり満タン。休憩はあと1分・終了、睡眠は無音。左下「🔊 残り」で今の時間を答える。設定 `settings.voice`（既定ON）。声がONなら修行中も画面を点けたまま（battle の wake を変更）。新しいイベントなし。残り：iPhone実機で声の高さ・聞き取りやすさの確認、マナーモード時に声が出るかの確認 |
 
 ## 節目
 - **節目① 12/12 試せる版**：登録→START→撃破まで触れる（F01・F02・F03）

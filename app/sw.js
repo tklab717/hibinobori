@@ -1,7 +1,7 @@
 // Service Worker（オフライン対応）。
 // ファイルを足したら ASSETS に追加し、CACHE_VERSION を上げる。
 // 一覧は tests/sw.test.js が実ファイルと照らし合わせて確認する（docs/release.md の手順も参照）。
-const CACHE_VERSION = 'hibinobori-v6';
+const CACHE_VERSION = 'hibinobori-v7';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './css/base.css', './css/tokens.css',
@@ -18,6 +18,7 @@ const ASSETS = [
   './js/features/quest/index.js', './js/features/quest/logic.js', './js/features/quest/quest.css', './js/features/quest/ui.js',
   './js/features/result/index.js', './js/features/result/logic.js', './js/features/result/result.css', './js/features/result/ui.js',
   './js/features/settings/index.js', './js/features/settings/logic.js', './js/features/settings/settings.css',
+  './js/features/voice/index.js', './js/features/voice/lines.js', './js/features/voice/logic.js', './js/features/voice/voice.css',
 ];
 
 self.addEventListener('install', (e) => {

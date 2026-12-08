@@ -198,7 +198,8 @@ export function init(ctx) {
   const syncWake = () => {
     const s = store.get();
     const t = activeTask(s);
-    wake.set(!!t && (!isStack(t) || !!s.settings?.stackKeepAwake));
+    // F11：ドットの声がONなら修行中も点けたまま（声は画面が点いている間しか出せない）
+    wake.set(!!t && (!isStack(t) || !!s.settings?.stackKeepAwake || s.settings?.voice !== false));
   };
   store.subscribe(syncWake);
   bus.on('app:ready', syncWake);

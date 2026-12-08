@@ -171,7 +171,8 @@ export function renderBattle(el, ctx, ctl) {
     refs.clock = h('b', { class: 'num' });
     refs.clockLabel = h('div', { class: 'bt-clock-label' });
     refs.weight = h('span', { class: 'bt-stk-w' });
-    const awake = !!s.settings?.stackKeepAwake;
+    const voiceOn = s.settings?.voice !== false;   // F11：声がONの間は点けたまま
+    const awake = !!s.settings?.stackKeepAwake || voiceOn;
     refs.fight = h('div', { class: 'bt-fight stk' },
       h('div', { class: 'bt-fight-top' },
         h('span', { class: 'bt-vs' }, 'TRAINING'),
@@ -188,8 +189,8 @@ export function renderBattle(el, ctx, ctl) {
         h('button', { type: 'button', class: 'btn btn-primary btn-big bt-defeat bt-stk-done', onclick: () => ctl.defeat() }, '修行完了'),
         h('button', { type: 'button', class: 'btn bt-pause', onclick: () => ctl.pause() },
           '⏸ 中断', h('small', {}, '朝と夜に分けて積める')),
-        h('button', { type: 'button', class: 'bt-awake' + (awake ? ' on' : ''), 'aria-pressed': String(awake), onclick: () => ctl.toggleKeepAwake() },
-          awake ? '☀ 画面を点けたまま' : '🌙 画面が消えてもOK（時間は正しく積まれる）'),
+        h('button', { type: 'button', class: 'bt-awake' + (awake ? ' on' : ''), 'aria-pressed': String(awake), onclick: () => (voiceOn ? ui.toast('ドットの声がONの間は画面を点けたままにします（設定で変えられます）') : ctl.toggleKeepAwake()) },
+          voiceOn ? '☀ 画面を点けたまま（ドットの声がON）' : awake ? '☀ 画面を点けたまま' : '🌙 画面が消えてもOK（時間は正しく積まれる）'),
         h('button', { type: 'button', class: 'bt-retreat', onclick: () => ctl.retreat() }, 'いったん撤退（記録を消して戻す）')),
     );
     root.append(refs.fight);
