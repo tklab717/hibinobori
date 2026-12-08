@@ -353,6 +353,19 @@ export function logIntervals(day, date, now) {
   }).filter((x) => x.e > x.s || x.open);
 }
 
+// マップに置かずにこなしたクエストの実績（予定の列に「撃破の印」として出す）
+// 予定のブロックがあるタスクは、そのブロック自体に撃破済みを表示するので含めない
+export function adhocTaskLogs(day, date, now) {
+  const placed = new Set((day?.blocks || []).filter((b) => b.taskId).map((b) => b.taskId));
+  return logIntervals(day, date, now).filter((iv) => iv.entry.taskId && !placed.has(iv.entry.taskId));
+}
+
+// そのタスクの撃破時刻（分）。実績がなければ null
+export function doneMinOf(day, date, now, taskId) {
+  const iv = logIntervals(day, date, now).filter((x) => x.entry.taskId === taskId && !x.open).pop();
+  return iv ? iv.e : null;
+}
+
 // 「なんとなく過ぎた時間」：今までのうち、実績にも決まった予定にも入っていない時間
 export function idleIntervals(day, date, now, { minLen = 10 } = {}) {
   const today = dateKey(now) === date;

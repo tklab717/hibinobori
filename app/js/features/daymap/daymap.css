@@ -90,8 +90,19 @@
 .dm-blk.dm-container .dm-blk-label { font-weight: 600; color: var(--text-2); }
 .dm-blk:not(.dm-container) { z-index: 1; }
 .dm-blk.is-task { z-index: 2; touch-action: pan-y; -webkit-touch-callout: none; }
-.dm-blk.is-task.st-done { opacity: .55; box-shadow: none; }
-.dm-blk.is-task.st-done .dm-blk-label { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--text) 50%, transparent); }
+/* 撃破済み：薄くせず、緑のチェックと撃破時刻で「何をやったか」をひと目で見せる */
+.dm-blk.is-task.st-done {
+  background: color-mix(in srgb, var(--ok) 20%, var(--bg)); border-left-color: var(--ok);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 45%, transparent);
+}
+.dm-blk.is-task.st-done .dm-blk-icon,
+.dm-blk.is-task.st-done .dm-blk-time,
+.dm-blk.is-task.st-done .dm-blk-tag { color: var(--ok); }
+.dm-blk-tag { flex: none; font-size: 10px; font-weight: 700; color: var(--text-2); }
+/* マップに置かずにこなした分（撃破の印）。点線で「予定外」を見分ける */
+.dm-blk.is-adhoc { border: 1px dashed color-mix(in srgb, var(--ok) 70%, transparent); border-left: 3px solid var(--ok); box-shadow: none; }
+.dm-blk.is-adhoc.st-active { border-color: var(--hot); }
+.dm-blk.is-adhoc.st-paused { background: color-mix(in srgb, var(--blk-task) 25%, var(--bg)); border-color: color-mix(in srgb, var(--text-3) 70%, transparent); border-left-color: var(--neon-violet); }
 .dm-blk.is-task.st-active { box-shadow: 0 0 0 1px var(--hot), 0 0 14px color-mix(in srgb, var(--hot) 50%, transparent); }
 .dm-blk.sel { outline: 2px solid var(--neon-cyan); outline-offset: 1px; }
 .dm-blk.dm-dragsrc { opacity: .35; }

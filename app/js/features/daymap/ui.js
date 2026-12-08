@@ -152,6 +152,7 @@ export function renderToday(el, ctx) {
     const min = tl.minOfY(e.clientY);
     const blk = e.target.closest('.dm-blk');
     if (ux.selected) { doPlace(ux.selected, snap(min)); return; }
+    if (blk?.dataset.adhoc) { openAdhocSheet(blk.dataset.taskId); return; }
     if (blk && !blk.classList.contains('dm-container')) { openBlockSheet(blk.dataset.blockId); return; }
     openEmptySheet(Math.floor(min / 15) * 15, blk?.dataset.blockId);
   }
@@ -340,6 +341,19 @@ export function renderToday(el, ctx) {
         b.templateId ? h('button', { type: 'button', class: 'btn', onclick: () => { store.update((d) => { removeBlock(d, date, b.id, { everyDay: true }); }); closeSheet(); ui.toast('毎日の予定からも外しました'); } }, '毎日の予定から外す') : null),
     );
     openSheet(`${BLOCK_ICON[b.type] || ''} ${b.label}`, body);
+  }
+  // マップに置かずにこなしたクエスト（撃破の印）をタップ
+  function openAdhocSheet(taskId) {
+    const s = store.get();
+    const t = s.tasks[taskId];
+    if (!t) return;
+    const logs = (s.days[date]?.log || []).filter((x) => x.taskId === taskId);
+    const body = h('div', { class: 'dm-sheet-body' });
+    body.append(h('p', { class: 'dm-sheet-meta num' }, logs.map((x) => `${hmOf(x.start)}–${x.end ? hmOf(x.end) : '記録中'}`).join(' / ')));
+    if (t.status === 'done') body.append(h('p', { class: 'dm-done' }, '✓ 撃破済み', h('span', { class: 'muted' }, '  マップに置かずにこなした分')));
+    else if (t.status === 'active') body.append(h('a', { class: 'btn btn-primary btn-big', href: '#/battle', onclick: closeSheet }, '⚔ 戦闘中の画面へ'));
+    else body.append(h('p', { class: 'dm-hint muted' }, '途中まで進めた記録です。続きは「クエスト」タブから再開できます'));
+    openSheet(t.title, body);
   }
   const hmOf = (iso) => { const d = new Date(iso); return toHM(d.getHours() * 60 + d.getMinutes()); };
 

@@ -6,6 +6,7 @@ import {
   templateBlocksFor, ensureDay, syncTaskBlocks, findConflict, freeSlots, nextFreeSlot, fitAfter,
   placeTask, unplaceTask, unplacedTasks, addBlock, removeBlock, layoutLanes, addStarterTemplates,
   logStart, logEnd, logCancel, logIntervals, idleIntervals, slotLine, toHM, toMin,
+  adhocTaskLogs, doneMinOf,
 } from '../js/features/daymap/logic.js';
 
 const DATE = '2026-12-08'; // 火曜
@@ -201,4 +202,16 @@ test('F03: なんとなく過ぎた時間（実績にも予定にもない時間
   const idle = idleIntervals(day, DATE, at('12:30')).map(([s, e]) => `${toHM(s)}-${toHM(e)}`);
   assert.deepEqual(idle, ['07:00-08:00', '09:00-12:00'], 'タスクの予定は「過ごした」に数えない');
   assert.deepEqual(idleIntervals(day, '2026-12-09', at('12:30')), [], '未来の日はなし');
+});
+
+test('F03: マップに置かずにこなしたクエストを「撃破の印」として拾う／撃破時刻', () => {
+  const log = (taskId, s, e) => ({ type: 'task', start: at(s).toISOString(), end: e ? at(e).toISOString() : null, taskId });
+  const day = {
+    blocks: [blk('09:00', '09:30', 'task', { taskId: 't_placed' }), blk('12:00', '13:00')],
+    log: [log('t_placed', '09:05', '09:40'), log('t_free', '10:00', '10:20'), log('t_now', '11:00', null), { type: 'rest', start: at('15:00').toISOString(), end: at('15:10').toISOString() }],
+  };
+  const ids = adhocTaskLogs(day, DATE, at('11:30')).map((x) => x.entry.taskId);
+  assert.deepEqual(ids, ['t_free', 't_now'], '置いたタスクとタスクでない記録は含めない。記録中は含める');
+  assert.equal(toHM(doneMinOf(day, DATE, at('11:30'), 't_placed')), '09:40');
+  assert.equal(doneMinOf(day, DATE, at('11:30'), 't_now'), null, '記録中は撃破時刻なし');
 });

@@ -4,7 +4,7 @@
 //   mode 'plan'    … 予定が主役。右端に細い実績の帯（1日マップのメイン画面）
 import {
   DAY_MIN, span, layoutLanes, logIntervals, idleIntervals, ensureDay, minOfDate,
-  CONTAINER_TYPES, BLOCK_LABEL, BLOCK_ICON, toHM,
+  CONTAINER_TYPES, BLOCK_LABEL, BLOCK_ICON, toHM, adhocTaskLogs, doneMinOf,
 } from './logic.js';
 
 export const PX_PER_MIN = 1.4;   // 24時間 ≒ 2016px
@@ -68,25 +68,54 @@ export function buildTimeline(state, date, { mode = 'plan', now = new Date(), pl
     box.appendChild(el('span', 'dm-blk-label', `${BLOCK_ICON[b.type] || ''} ${b.label}`));
     plan.appendChild(box);
   }
-  for (const { block: b, lane, lanes } of layoutLanes(day.blocks || [])) {
+  // マップに置かずにこなしたクエストも、実際にやった時刻に「撃破の印」として予定の列へ出す（plan のみ）
+  const adhoc = mode === 'plan' ? adhocTaskLogs(day, date, now).map((iv) => {
+    const s0 = Math.floor(iv.s);
+    return {
+      id: `log:${iv.entry.taskId}:${s0}`, type: iv.entry.type, taskId: iv.entry.taskId, adhoc: iv,
+      start: toHM(s0), end: toHM(Math.min(DAY_MIN, Math.max(Math.ceil(iv.e), s0 + 15))),
+    };
+  }) : [];
+  for (const { block: b, lane, lanes } of layoutLanes([...(day.blocks || []), ...adhoc])) {
     const [s, e] = span(b);
     const t = b.taskId ? tasks[b.taskId] : null;
-    const st = t ? ` st-${t.status}` : '';
-    const box = el('div', `dm-blk t-${b.type}${b.taskId ? ' is-task' : ''}${st}` + (selectedTaskId && b.taskId === selectedTaskId ? ' sel' : ''));
+    const iv = b.adhoc || null;
+    // 置かずにこなした分：記録中＝戦闘中／撃破済みのタスク＝撃破／それ以外（中断で区切った分）＝中断
+    const status = iv ? (iv.open ? 'active' : t?.status === 'done' ? 'done' : 'paused') : t?.status;
+    const st = t ? ` st-${status}` : '';
+    const box = el('div', `dm-blk t-${b.type}${b.taskId ? ' is-task' : ''}${iv ? ' is-adhoc' : ''}${st}` + (selectedTaskId && b.taskId === selectedTaskId ? ' sel' : ''));
     box.dataset.blockId = b.id;
     if (b.taskId) box.dataset.taskId = b.taskId;
+    if (iv) box.dataset.adhoc = '1';
     place(box, s, e);
     const inset = 6; // 入れ物（仕事）の上に乗るときの左右の余白
     box.style.left = `calc(${(lane / lanes) * 100}% + ${lane ? 2 : 0}px)`;
     box.style.width = `calc(${100 / lanes}% - ${lanes > 1 ? 2 : 0}px)`;
     if (insideContainer(day.blocks, s, e)) { box.style.left = `calc(${(lane / lanes) * 100}% + ${inset}px)`; box.style.width = `calc(${100 / lanes}% - ${inset * 2}px)`; }
     const short = y(e - s) < 34;
-    const title = t ? t.title : b.label;
-    const icon = t ? (t.status === 'done' ? '✓' : t.status === 'active' ? '⚔' : (b.type === 'task' ? t.weight : BLOCK_ICON[b.type])) : (BLOCK_ICON[b.type] || '');
+    const title = t ? t.title : (b.label || BLOCK_LABEL[b.type] || '');
+    const icon = t ? (status === 'done' ? '✓' : status === 'active' ? '⚔' : status === 'paused' ? '⏸' : (b.type === 'task' ? t.weight : BLOCK_ICON[b.type])) : (BLOCK_ICON[b.type] || '');
+    // 撃破済み・記録中は「いつやったか」を出す（予定の時刻より実績が大事）
+    let when = `${b.start}–${b.end}`;
+    let tag = null;
+    if (t && status === 'done') {
+      const dm = iv ? iv.e : doneMinOf(day, date, now, t.id);
+      if (iv) when = `${toHM(iv.s)}–${toHM(iv.e)} 撃破`;
+      else if (dm != null) when = `撃破 ${toHM(dm)}`;
+      else when = '撃破';
+      tag = dm != null ? toHM(dm) : '撃破';
+    } else if (t && status === 'paused') {
+      when = `${toHM(iv.s)}–${toHM(iv.e)} 中断`;
+      tag = '中断';
+    } else if (t && status === 'active') {
+      when = iv ? `${toHM(iv.s)}– 戦闘中` : '戦闘中';
+      tag = '戦闘中';
+    }
     box.classList.toggle('short', short);
     box.append(el('span', 'dm-blk-icon', icon), el('span', 'dm-blk-label', title));
-    if (!short) box.append(el('span', 'dm-blk-time num', `${b.start}–${b.end}`));
-    box.setAttribute('aria-label', `${b.start}から${b.end} ${title}`);
+    if (!short) box.append(el('span', 'dm-blk-time num', when));
+    else if (tag) box.append(el('span', 'dm-blk-tag num', tag));
+    box.setAttribute('aria-label', `${title} ${when}`);
     plan.appendChild(box);
   }
 
