@@ -17,6 +17,13 @@
 - 購読：`mountain:camp` / `mountain:summit` / `week:progress`
 
 ## 受け入れ基準
-- [ ] キャンプ到達でカードが出る（閉じても図鑑から読める）
-- [ ] 「地図で見る」でGoogleマップが正しい場所で開く
-- [ ] 10座すべて `verified: true`、カード各5枚
+- [x] キャンプ到達でカードが出る（閉じても図鑑から読める）
+- [x] 「地図で見る」でGoogleマップが正しい場所で開く
+- [x] 10座すべて `verified: true`、カード各5枚
+
+## 実装メモ（12/8）
+- カード番号：`mountain:camp` の campIndex 0〜3 → カード1〜4、`mountain:summit` → カード5（山頂）
+- 表示：F06 の演出と重ならないよう、キャンプは2.4秒後・登頂は8.2秒後にチップを出す。タップでシート、×か9秒で消える。ドットが「見どころが開いたよ」と1行
+- 図鑑 `#/zukan`：段階→標高の順。手に入れたカードはタップで読める。各山に「地図で見る」
+- 入手判定は保存データを増やさず、`weeks[*].campsReached`・`summitedAt` と `mountains.climbed` から計算（logic.js の `unlockedCards`）
+- 山データの点検：`checkMountain()`（`?debug` で起動時にコンソールへ）。テストでも10座を点検

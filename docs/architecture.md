@@ -131,6 +131,7 @@ export function init({ store, bus, router, time, config, ui }) {
 | `#/battle` | F02 battle | 出撃（敵の一覧→目標タイムでSTART）・戦闘中のタイマー・撃破リザルト。`#/battle?task=<id>` でその敵の目標タイム選択を開いて表示 |
 | `#/mountain` | F06 mountain | 今週の山と標高 |
 | `#/result` | F05 result | 夜のリザルト・記録 |
+| `#/zukan` | F07 cards | 山の図鑑（手に入れた見どころカード・地図で見る） |
 
 F03の予定と実績のタイムラインは `features/daymap/timeline.js` の `renderTimeline(el, { date, mode: 'compare' })` で他の画面（F05）にも置ける（解除関数を返す）。
 

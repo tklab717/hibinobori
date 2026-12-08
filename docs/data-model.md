@@ -96,6 +96,7 @@
 { id: 'fuji', name: '富士山', nameEn: 'Mount Fuji', country: 'JP', region: '山梨県・静岡県',
   elevation: 3776, tier: 4, lat: 35.3606, lng: 138.7274,
   verified: false,   // 標高・座標を公的情報で確認したら true
-  cards: [ { camp: 1, title: '…', body: '3行以内' } ]  // camp: 1〜5（5=山頂）
+  cards: [ { camp: 1, tag: '歴史', title: '…', body: '3行以内（70字まで）' } ]  // camp: 1〜5（5=山頂）。tag は見出し（地形・歴史・植物・名所など）
+  // 入手したカードは保存しない。weeks[*].campsReached・summitedAt と mountains.climbed から F07 が計算する
 }
 ```
