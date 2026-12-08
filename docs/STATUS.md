@@ -12,7 +12,7 @@
 | F05 | 夜のリザルト・連続記録 | F05-result.md | `features/result/` | F02, F03 | 12/15〜16 | ⬜ 未着手 | |
 | F06 | 週の山 | F06-mountain.md | `features/mountain/` | F02 | 12/14〜15 | ⬜ 未着手 | |
 | F07 | 見どころカード・地図リンク | F07-cards.md | `features/cards/` | F06 | 12/17 | ⬜ 未着手 | 山データの検証もここ |
-| F08 | 相棒キャラ「ドット」 | F08-dot.md | `features/dot/` | F00（イベントのみ） | 12/10〜12 | ⬜ 未着手 | いつでも並行可 |
+| F08 | 相棒キャラ「ドット」 | F08-dot.md | `features/dot/` | F00（イベントのみ） | 12/10〜12 | ✅ 完了 | 右下に常駐（バトル画面では右上）。表情8種＋セリフ集 `lines.js`。他機能からは `dot:say {text, mood?, ms?}`（mood: normal/ready/joy/tense/sweat/sleep/guide/tired）。セリフは待ち行列で重ならない。設定 `settings.dotLines` のON/OFF画面はF09で。sw.js の ASSETS に dot の logic.js/lines.js/ui.js/dot.css 追加はF09で。成長パーツはPhase 2 |
 | F09 | 公開（GitHub Pages）・仕上げ | F09-release.md | 全体 | 全部 | 12/18 | ⬜ 未着手 | |
 
 ## 節目
