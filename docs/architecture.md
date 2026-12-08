@@ -106,7 +106,7 @@ export function init({ store, bus, router, time, config, ui }) {
 | `task:deleted` | F01 quest | `{ taskId }` | daymap |
 | `task:started` | F02 battle | `{ task, targetMinutes, resumed? }`（resumed=true は中断からの再開） | daymap（実績記録）, dot, hp |
 | `task:overtime` | F02 battle | `{ task }` | dot |
-| `task:defeated` | F02 battle | `{ task, xp, points, combo, inTime, planned }` | mountain, hp, result, dot |
+| `task:defeated` | F02 battle | `{ task, xp, points, combo, inTime, planned, mode, stackedMin? }`（F10：mode は 'sprint'/'stack'。stack の inTime＝目標まで積めた、stackedMin＝積んだ分） | mountain, hp, result, dot |
 | `task:paused` | F02 battle | `{ task, pausedAt, elapsedSec }`（status は todo に戻り、task.pausedSec に経過を残す） | daymap（そこまでの実績を区切って残す）, dot |
 | `task:retreated` | F02 battle | `{ task }`（status は todo に戻る） | daymap（記録中の実績を取り消す）, dot |
 | `combo:changed` | F02 battle | `{ count }` | dot |

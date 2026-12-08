@@ -85,6 +85,7 @@ export function reactionFor(type, p = {}, ctx = {}) {
           : { mood: 'normal', base: 'normal', scene: 'rest' };
       }
       if (p.resumed) return { mood: 'ready', base: 'ready', scene: 'resume' };
+      if (t.mode === 'stack') return { mood: 'ready', base: 'ready', scene: 'stackStart' };
       const jab = p.targetMinutes === jabMin;
       return { mood: 'ready', base: 'ready', scene: jab ? 'jab' : 'start' };
     }
@@ -94,6 +95,7 @@ export function reactionFor(type, p = {}, ctx = {}) {
       const t = p.task || {};
       if (t.kind === 'recovery') return { mood: 'joy', base: 'normal', scene: 'recovered' };
       if ((p.combo || 0) >= 2) return { mood: 'joy', base: 'normal', scene: 'combo', vars: { n: p.combo }, combo: true };
+      if (p.mode === 'stack') return { mood: 'joy', base: 'normal', scene: p.inTime ? 'stackGoal' : 'stackDone' };
       return { mood: 'joy', base: 'normal', scene: p.inTime ? 'defeatInTime' : 'defeat' };
     }
     case 'task:paused':

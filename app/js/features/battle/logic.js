@@ -14,6 +14,9 @@ export function elapsedSecOf(task, now) {
   return before + Math.max(0, (end - new Date(task.startedAt)) / 1000);
 }
 
+// F10：修行型（時間を積み上げる）か。未定義は討伐
+export const isStack = (task) => task?.mode === 'stack';
+
 // 中断中か（未着手に戻っているが、途中までの経過がある）
 export const isPaused = (task) => task.status === 'todo' && (task.pausedSec || 0) > 0;
 
@@ -69,6 +72,13 @@ export function suggestTargets(state, task, config) {
   return { choices, recommended, estimate, prev };
 }
 
+// F10：修行の目標の候補。recommended は登録時の目標（estimateMin）
+export function suggestStackTargets(task, config) {
+  const goal = task.estimateMin > 0 ? task.estimateMin : config.STACK_CHOICES[0];
+  const choices = [...new Set([...config.STACK_CHOICES, goal])].sort((a, b) => a - b);
+  return { choices, recommended: goal };
+}
+
 // ジャブ（2分だけ）かどうか
 export const isJab = (task, config) => task.targetMin === config.JAB_MIN;
 
@@ -87,7 +97,8 @@ export function startBattle(draft, taskId, { now, config, targetMin }) {
   delete t.pausedAt;
   // 再開のときは、目標タイムの指定がなければ前の目標をそのまま使う
   if (!(resumed && !targetMin && t.targetMin)) {
-    t.targetMin = Math.max(1, Math.round(targetMin || config.DEFAULT_ESTIMATE[t.weight] || 15));
+    const fallback = isStack(t) ? (t.estimateMin || config.STACK_CHOICES[0]) : (config.DEFAULT_ESTIMATE[t.weight] || 15);
+    t.targetMin = Math.max(1, Math.round(targetMin || fallback));
   }
   t.planned = !!(t.planned || t.plannedStart); // 1日マップに置いてから着手したら計画ボーナス
   return { task: { ...t }, comboBefore, comboAfter: draft.player.combo, resumed };
@@ -161,13 +172,35 @@ export function levelProgress(player, config) {
   };
 }
 
+// F10：修行の重さを数える時間（おかわりは目標の +STACK_OVERFLOW_CAP まで）
+export function countedStackMin(stackedMin, targetMin, config) {
+  return Math.min(stackedMin, targetMin * (1 + config.STACK_OVERFLOW_CAP));
+}
+
+// F10：修行の結果（重さ・目標に届いたか）。撃破前でも計算できる
+export function stackOutcome(elapsedMin, targetMin, config) {
+  const counted = countedStackMin(elapsedMin, targetMin, config);
+  return { weight: config.stackWeight(counted), reached: elapsedMin >= targetMin, countedMin: counted };
+}
+
 // 撃破。戻り値は task:defeated の中身 ＋ { total, levelUps, elapsedMin }
+// 修行型（mode:'stack'）は、積んだ時間で重さを決め直し、inTime＝目標まで積めたか
 export function defeat(draft, taskId, { now, config }) {
   const t = draft.tasks[taskId];
   if (!t) throw new Error('タスクが見つかりません');
   if (t.status !== 'active') throw new Error('戦闘中ではありません');
   const elapsedMin = elapsedSecOf(t, now) / 60;
-  const inTime = elapsedMin <= t.targetMin;
+  const stack = isStack(t);
+  let inTime;
+  if (stack) {
+    const o = stackOutcome(elapsedMin, t.targetMin, config);
+    inTime = o.reached;
+    if (!t.weightPlanned) t.weightPlanned = t.weight;
+    t.weight = o.weight;
+    t.stackedMin = Math.floor(elapsedMin);
+  } else {
+    inTime = elapsedMin <= t.targetMin;
+  }
   const combo = (draft.player.combo || 0) + 1;
   const xp = calcXp(t.weight, inTime, combo, config);
   const planned = !!t.planned;
@@ -178,7 +211,9 @@ export function defeat(draft, taskId, { now, config }) {
   draft.player.combo = combo;
   draft.player.xp = (draft.player.xp || 0) + xp;
   const levelUps = applyLevelUps(draft.player, config);
-  return { task: { ...t }, xp, points, combo, inTime, planned, total: draft.player.xp, levelUps, elapsedMin };
+  const mode = stack ? 'stack' : 'sprint';
+  const extra = stack ? { stackedMin: t.stackedMin } : {};
+  return { task: { ...t }, xp, points, combo, inTime, planned, mode, ...extra, total: draft.player.xp, levelUps, elapsedMin };
 }
 
 // 戦闘の時計。表示と演出の判断に使う
@@ -191,6 +226,22 @@ export function battleClock(task, now, config) {
     overtime: remainSec < 0,
     tension: remainSec >= 0 && remainSec <= config.TENSION_MIN * 60,
     hpRatio: Math.max(0, Math.min(1, remainSec / targetSec)),
+  };
+}
+
+// F10：修行の時計。積んだ時間が増えていく（ゲージが下から満ちる）
+export function stackClock(task, now, config) {
+  const elapsedSec = elapsedSecOf(task, now);
+  const targetSec = (task.targetMin || 1) * 60;
+  const capSec = targetSec * (1 + config.STACK_OVERFLOW_CAP);
+  const stepSec = config.STACK_MILESTONE_MIN * 60;
+  return {
+    elapsedSec, targetSec, capSec,
+    reached: elapsedSec >= targetSec,
+    ratio: Math.max(0, Math.min(1, elapsedSec / targetSec)),
+    overflowRatio: Math.max(0, Math.min(1, (elapsedSec - targetSec) / (capSec - targetSec))), // おかわりの進み具合
+    milestone: Math.floor(elapsedSec / stepSec),        // これまでに越えた節目の数
+    weight: config.stackWeight(countedStackMin(elapsedSec / 60, task.targetMin || 1, config)),
   };
 }
 

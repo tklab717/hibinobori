@@ -15,11 +15,13 @@ export function makeTask(input, { now = new Date(), config, idFn = makeId } = {}
   if (!title) throw new Error('タイトルが空です');
   const weight = config.WEIGHTS.includes(input.weight) ? input.weight : 'M';
   const kind = input.kind === 'recovery' ? 'recovery' : 'quest';
-  const est = Number(input.estimateMin);
+  const stack = kind === 'quest' && input.mode === 'stack';
+  let est = Number(input.estimateMin);
+  if (stack && !(est > 0)) est = config.STACK_CHOICES[0];
   const task = {
     id: idFn('t'),
     title,
-    weight,
+    weight: stack ? config.stackWeight(est) : weight,
     kind,
     date: input.date || dateKey(now),
     status: 'todo',
@@ -28,8 +30,43 @@ export function makeTask(input, { now = new Date(), config, idFn = makeId } = {}
     createdAt: now.toISOString(),
   };
   if (kind === 'recovery') task.recoveryKind = RECOVERY_KINDS.includes(input.recoveryKind) ? input.recoveryKind : 'rest';
+  if (stack) { task.mode = 'stack'; task.targetMin = task.estimateMin; }
   if (input.templateId) task.templateId = input.templateId;
   return task;
+}
+
+// F10：修行型（時間を積み上げる）か
+export const isStack = (task) => task?.mode === 'stack';
+
+// F10：タイトルから修行型を提案する。{ targetMin, reason: 'time' | 'keyword' } か null
+// 30分以上の時間表記（1時間・90分・1.5h・1時間半・1時間30分）→ いちばん近い目標。言葉（勉強・練習など）→ 既定の目標
+export function suggestStack(title, config) {
+  const s = String(title || '').normalize('NFKC').toLowerCase();
+  if (!s.trim()) return null;
+  const num = '(\\d+(?:\\.\\d+)?)';
+  let min = null;
+  let m;
+  if ((m = s.match(new RegExp(`${num}\\s*時間\\s*(\\d+)\\s*分`)))) min = Number(m[1]) * 60 + Number(m[2]);
+  else if ((m = s.match(new RegExp(`${num}\\s*時間\\s*半`)))) min = Number(m[1]) * 60 + 30;
+  else if ((m = s.match(new RegExp(`${num}\\s*(?:時間|hours?|hrs?|h)(?![a-z])`)))) min = Number(m[1]) * 60;
+  else if ((m = s.match(new RegExp(`${num}\\s*(?:分|minutes?|mins?|m)(?![a-z])`)))) min = Number(m[1]);
+  if (min != null) {
+    if (min < config.STACK_SUGGEST_MIN) return null; // 短い時間は討伐の目標タイムに任せる
+    return { targetMin: nearestStackChoice(min, config), reason: 'time' };
+  }
+  if (config.STACK_KEYWORDS.some((k) => s.includes(k.toLowerCase()))) {
+    return { targetMin: config.STACK_KEYWORD_DEFAULT_MIN, reason: 'keyword' };
+  }
+  return null;
+}
+
+// いちばん近い目標の候補（同じ近さなら長い方）
+export function nearestStackChoice(min, config) {
+  let best = config.STACK_CHOICES[0];
+  for (const c of config.STACK_CHOICES) {
+    if (Math.abs(c - min) <= Math.abs(best - min)) best = c;
+  }
+  return best;
 }
 
 // その日のタスク（skipped は除く）を表示順に並べる
@@ -64,7 +101,7 @@ export function addTask(draft, task) {
 }
 
 // 編集してよい項目だけ反映する
-const EDITABLE = ['title', 'weight', 'estimateMin', 'kind', 'recoveryKind'];
+const EDITABLE = ['title', 'weight', 'estimateMin', 'kind', 'recoveryKind', 'mode'];
 export function updateTask(draft, taskId, patch, config) {
   const t = draft.tasks[taskId];
   if (!t) return null;
@@ -75,9 +112,21 @@ export function updateTask(draft, taskId, patch, config) {
     else if (k === 'estimateMin') { const v = Number(patch.estimateMin); t.estimateMin = v > 0 ? Math.round(v) : config.DEFAULT_ESTIMATE[t.weight]; }
     else if (k === 'kind') { t.kind = patch.kind === 'recovery' ? 'recovery' : 'quest'; }
     else if (k === 'recoveryKind') { if (RECOVERY_KINDS.includes(patch.recoveryKind)) t.recoveryKind = patch.recoveryKind; }
+    else if (k === 'mode') {
+      if (patch.mode === 'stack') {
+        if (t.mode !== 'stack' && !('estimateMin' in patch)) t.estimateMin = nearestStackChoice(t.estimateMin || 0, config);
+        t.mode = 'stack';
+      } else delete t.mode;
+    }
   }
   if (t.kind === 'recovery' && !t.recoveryKind) t.recoveryKind = 'rest';
   if (t.kind === 'quest') delete t.recoveryKind;
+  if (t.kind === 'recovery') delete t.mode;   // 回復クエストは修行型にしない
+  if (t.mode === 'stack' && t.status !== 'done') {
+    // 修行の重さは目標から（撃破時に積んだ時間で決め直す）。未着手なら START 時の目標もそろえる
+    t.weight = config.stackWeight(t.estimateMin);
+    if (t.status === 'todo' && !t.pausedSec) t.targetMin = t.estimateMin;
+  } else if (!t.mode && t.status === 'todo' && !t.pausedSec && 'mode' in patch) delete t.targetMin;
   return t;
 }
 
@@ -118,7 +167,7 @@ export function generateFromTemplates(draft, date, { now = new Date(), config, i
     if (exists) continue;
     const task = makeTask({
       title: tpl.title, weight: tpl.weight || 'S', date, templateId: tpl.id,
-      estimateMin: tpl.estimateMin, kind: tpl.kind, recoveryKind: tpl.recoveryKind,
+      estimateMin: tpl.estimateMin, kind: tpl.kind, recoveryKind: tpl.recoveryKind, mode: tpl.mode,
     }, { now, config, idFn });
     draft.tasks[task.id] = task;
     created.push(task);
@@ -140,7 +189,8 @@ export function setRepeat(draft, taskId, days, { idFn = makeId } = {}) {
   }
   const fields = { title: t.title, weight: t.weight, estimateMin: t.estimateMin, days: clean };
   if (t.kind === 'recovery') Object.assign(fields, { kind: 'recovery', recoveryKind: t.recoveryKind });
-  if (tpl) { Object.assign(tpl, fields); return tpl; }
+  if (t.mode === 'stack') fields.mode = 'stack';
+  if (tpl) { Object.assign(tpl, fields); if (t.mode !== 'stack') delete tpl.mode; return tpl; }
   const created = { id: idFn('tpl'), type: 'task', ...fields };
   draft.templates.push(created);
   t.templateId = created.id;

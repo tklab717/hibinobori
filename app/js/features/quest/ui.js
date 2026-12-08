@@ -2,7 +2,7 @@
 // F03（1日マップ）からは mountQuestPanel(el, { date }) を呼んで埋め込む。
 import {
   makeTask, tasksOfDate, capInfo, needsCapConfirm, addTask, updateTask, deleteTask,
-  postponeTask, setRepeat, deleteTemplate, repeatLabel,
+  postponeTask, setRepeat, deleteTemplate, repeatLabel, suggestStack, isStack,
   RECOVERY_KINDS, RECOVERY_LABEL, WEEKDAY_LABEL,
 } from './logic.js';
 
@@ -20,7 +20,8 @@ export function mountQuestPanel(el, { date } = {}) {
   const day = () => date || time.dateKey();
 
   // 入力中の状態（保存しない）
-  const draft = { weight: 'M', kind: 'quest', recoveryKind: 'rest' };
+  // mode: 'sprint'（討伐）/'stack'（修行）。auto＝タイトルからの自動提案で修行にしている。touched＝手で切り替えた（以後は提案しない）
+  const draft = { weight: 'M', kind: 'quest', recoveryKind: 'rest', mode: 'sprint', stackMin: config.STACK_CHOICES[1], auto: false, touched: false };
   let editingId = null;
   let pendingTitle = null; // 上限確認待ちのタイトル
 
@@ -42,8 +43,37 @@ export function mountQuestPanel(el, { date } = {}) {
   const chips = h('div', { class: 'qp-chips' });
   form.append(h('div', { class: 'qp-row' }, input, addBtn), chips);
 
+  // タイトルから修行型を提案（勝手に確定はしない。入力欄の下に「自動提案」と出し、ワンタップで外せる）
+  input.addEventListener('input', () => {
+    if (draft.touched || draft.kind === 'recovery') return;
+    const sg = suggestStack(input.value, config);
+    if (sg) {
+      if (draft.mode === 'stack' && draft.auto && draft.stackMin === sg.targetMin) return;
+      Object.assign(draft, { mode: 'stack', stackMin: sg.targetMin, auto: true });
+      renderChips();
+    } else if (draft.auto) {
+      Object.assign(draft, { mode: 'sprint', auto: false });
+      renderChips();
+    }
+  });
+
   function renderChips() {
     chips.innerHTML = '';
+    const stackOn = draft.mode === 'stack' && draft.kind !== 'recovery';
+    const stackBtn = draft.kind === 'recovery' ? null : h('button', {
+      type: 'button', class: 'qp-stk' + (stackOn ? ' on' : ''), 'aria-pressed': String(stackOn),
+      title: '時間を積み上げるクエスト（勉強・練習など）',
+      onclick: () => { draft.mode = stackOn ? 'sprint' : 'stack'; draft.auto = false; draft.touched = true; renderChips(); input.focus(); },
+    }, '⏳ 修行', stackOn && draft.auto ? h('small', { class: 'qp-auto' }, '自動提案 ✕') : null);
+    if (stackOn) {
+      chips.append(stackBtn, h('div', { class: 'qp-seg qp-seg-stk', role: 'radiogroup', 'aria-label': '積み上げ目標' },
+        config.STACK_CHOICES.map((m) => h('button', {
+          type: 'button', class: 'qp-sm' + (draft.stackMin === m ? ' on' : ''), role: 'radio', 'aria-checked': String(draft.stackMin === m),
+          onclick: () => { draft.stackMin = m; draft.touched = true; draft.auto = false; renderChips(); input.focus(); },
+        }, `${m}分`))),
+      h('div', { class: 'qp-stk-hint muted' }, '積んだ時間が増えていく修行。目標前に終えても積んだぶんのごほうび'));
+      return;
+    }
     const weightSeg = h('div', { class: 'qp-seg', role: 'radiogroup', 'aria-label': '重さ' },
       config.WEIGHTS.map((w) => h('button', {
         type: 'button', class: `qp-w w-${w}` + (draft.weight === w ? ' on' : ''),
@@ -53,9 +83,14 @@ export function mountQuestPanel(el, { date } = {}) {
     const recBtn = h('button', {
       type: 'button', class: 'qp-rec' + (draft.kind === 'recovery' ? ' on' : ''),
       'aria-pressed': String(draft.kind === 'recovery'),
-      onclick: () => { draft.kind = draft.kind === 'recovery' ? 'quest' : 'recovery'; if (draft.kind === 'recovery') draft.weight = 'S'; renderChips(); input.focus(); },
+      onclick: () => {
+        draft.kind = draft.kind === 'recovery' ? 'quest' : 'recovery';
+        if (draft.kind === 'recovery') Object.assign(draft, { weight: 'S', mode: 'sprint', auto: false });
+        renderChips(); input.focus();
+      },
     }, '🔋 回復');
     chips.append(weightSeg, recBtn);
+    if (stackBtn) chips.append(stackBtn);
     if (draft.kind === 'recovery') {
       chips.append(h('div', { class: 'qp-seg qp-seg-rec' },
         RECOVERY_KINDS.map((k) => h('button', {
@@ -78,13 +113,17 @@ export function mountQuestPanel(el, { date } = {}) {
     }
     let created;
     store.update((d) => {
-      created = addTask(d, makeTask({ title, weight: draft.weight, kind: draft.kind, recoveryKind: draft.recoveryKind, date: day() }, { now: time.now(), config }));
+      const stack = draft.mode === 'stack' && draft.kind !== 'recovery';
+      created = addTask(d, makeTask({
+        title, weight: draft.weight, kind: draft.kind, recoveryKind: draft.recoveryKind, date: day(),
+        ...(stack ? { mode: 'stack', estimateMin: draft.stackMin } : {}),
+      }, { now: time.now(), config }));
     });
     pendingTitle = null;
     renderConfirm();
     input.value = '';
     // 次の入力は初期値（M・通常クエスト）から
-    draft.weight = 'M'; draft.kind = 'quest';
+    Object.assign(draft, { weight: 'M', kind: 'quest', mode: 'sprint', auto: false, touched: false });
     renderChips();
     ui.vibrate(15);
     bus.emit('task:created', { task: created });
@@ -136,11 +175,14 @@ export function mountQuestPanel(el, { date } = {}) {
     const isEdit = editingId === t.id;
     const badge = t.kind === 'recovery'
       ? h('span', { class: 'qp-badge rec' }, RECOVERY_ICON[t.recoveryKind] || '🔋')
+      : isStack(t) ? h('span', { class: 'qp-badge stk', title: '修行' }, '⏳')
       : h('span', { class: `qp-badge w-${t.weight}` }, t.weight);
     const meta = [];
     if (t.status === 'active') meta.push(h('span', { class: 'qp-tag act' }, '⚔ 戦闘中'));
     if (t.plannedStart) meta.push(h('span', { class: 'qp-tag' }, `🕒 ${t.plannedStart}`));
-    meta.push(h('span', { class: 'qp-tag' }, `${t.estimateMin || config.DEFAULT_ESTIMATE[t.weight]}分`));
+    if (isStack(t)) meta.push(h('span', { class: 'qp-tag stk' }, `⏳ 目標${t.estimateMin}分`));
+    else meta.push(h('span', { class: 'qp-tag' }, `${t.estimateMin || config.DEFAULT_ESTIMATE[t.weight]}分`));
+    if (t.status === 'done' && isStack(t) && t.stackedMin != null) meta.push(h('span', { class: 'qp-tag' }, `${t.stackedMin}分 積んだ`));
     const tpl = t.templateId && store.get().templates.find((x) => x.id === t.templateId);
     if (tpl) meta.push(h('span', { class: 'qp-tag' }, `↻ ${repeatLabel(tpl.days)}`));
 
@@ -165,17 +207,24 @@ export function mountQuestPanel(el, { date } = {}) {
     title.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); title.blur(); } });
     title.addEventListener('blur', saveTitle);
 
+    const stack = isStack(t);
     const est = t.estimateMin || config.DEFAULT_ESTIMATE[t.weight];
-    const estChoices = [...new Set([...config.TARGET_CHOICES, est])].sort((a, b) => a - b);
+    const estChoices = [...new Set([...(stack ? config.STACK_CHOICES : config.TARGET_CHOICES), est])].sort((a, b) => a - b);
     const days = tpl ? tpl.days : [];
 
     return h('div', { class: 'qp-editor' },
       title,
-      h('div', { class: 'qp-erow' }, h('span', { class: 'qp-elabel' }, '重さ'),
-        h('div', { class: 'qp-seg' }, config.WEIGHTS.map((w) => h('button', {
-          type: 'button', class: `qp-w w-${w}` + (t.weight === w ? ' on' : ''), onclick: () => patch({ weight: w }),
-        }, w)))),
-      h('div', { class: 'qp-erow' }, h('span', { class: 'qp-elabel' }, '見積り'),
+      t.kind === 'recovery' ? null : h('div', { class: 'qp-erow' }, h('span', { class: 'qp-elabel' }, '型'),
+        h('div', { class: 'qp-seg' },
+          h('button', { type: 'button', class: !stack ? 'on' : '', onclick: () => { if (stack) patch({ mode: 'sprint' }); } }, '⚔ 討伐'),
+          h('button', { type: 'button', class: 'qp-sm' + (stack ? ' on' : ''), onclick: () => { if (!stack) patch({ mode: 'stack' }); } }, '⏳ 修行'))),
+      stack
+        ? h('div', { class: 'qp-erow' }, h('span', { class: 'qp-elabel' }, '重さ'), h('span', { class: 'qp-stk-hint muted' }, '積んだ時間で決まる（〜20分 S・〜50分 M・それ以上 L）'))
+        : h('div', { class: 'qp-erow' }, h('span', { class: 'qp-elabel' }, '重さ'),
+          h('div', { class: 'qp-seg' }, config.WEIGHTS.map((w) => h('button', {
+            type: 'button', class: `qp-w w-${w}` + (t.weight === w ? ' on' : ''), onclick: () => patch({ weight: w }),
+          }, w)))),
+      h('div', { class: 'qp-erow' }, h('span', { class: 'qp-elabel' }, stack ? '目標' : '見積り'),
         h('div', { class: 'qp-seg qp-wrap' }, estChoices.map((m) => h('button', {
           type: 'button', class: 'qp-est' + (m === est ? ' on' : ''), onclick: () => patch({ estimateMin: m }),
         }, `${m}分`)))),
@@ -231,7 +280,7 @@ export function mountQuestPanel(el, { date } = {}) {
     tplBox.open = wasOpen;
     tplBox.append(h('summary', {}, `↻ くり返しクエスト ${tpls.length}`));
     tpls.forEach((tpl) => tplBox.append(h('div', { class: 'qp-tpl-row' },
-      h('span', { class: `qp-badge w-${tpl.weight || 'S'}` }, tpl.kind === 'recovery' ? (RECOVERY_ICON[tpl.recoveryKind] || '🔋') : (tpl.weight || 'S')),
+      h('span', { class: `qp-badge w-${tpl.weight || 'S'}` + (tpl.mode === 'stack' ? ' stk' : '') }, tpl.kind === 'recovery' ? (RECOVERY_ICON[tpl.recoveryKind] || '🔋') : tpl.mode === 'stack' ? '⏳' : (tpl.weight || 'S')),
       h('span', { class: 'qp-body' }, h('span', { class: 'qp-name' }, tpl.title), h('span', { class: 'qp-meta' }, h('span', { class: 'qp-tag' }, repeatLabel(tpl.days)))),
       h('button', { type: 'button', class: 'qp-x', 'aria-label': `${tpl.title} のくり返しをやめる`, onclick: () => {
         store.update((d) => { deleteTemplate(d, tpl.id); });
@@ -253,4 +302,5 @@ function syncTemplate(d, taskId) {
   const tpl = d.templates.find((x) => x.id === t.templateId);
   if (!tpl) return;
   Object.assign(tpl, { title: t.title, weight: t.weight, estimateMin: t.estimateMin });
+  if (t.mode === 'stack') tpl.mode = 'stack'; else delete tpl.mode;
 }

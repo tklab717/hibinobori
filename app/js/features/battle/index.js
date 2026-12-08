@@ -7,6 +7,7 @@
 // （その敵の目標タイム選択が開いた状態で表示される）
 import {
   activeTask, startBattle, defeat, retreat, pauseBattle, resetPaused, extendTarget, battleClock, fmtClock, levelProgress,
+  isStack, stackClock,
 } from './logic.js';
 import { renderBattle } from './ui.js';
 import { createWakeLock } from './wakelock.js';
@@ -29,6 +30,15 @@ export function init(ctx) {
   const tickers = new Set();
   const overtimeSent = new Set();   // task:overtime は1体につき1回
   const tensionSent = new Set();
+  // F10 修行：節目（15分ごと）と目標到達は1体につき1回。リロード・再開の直後は済んだ分を出し直さない
+  const milestoneSent = new Map();  // taskId -> 知らせた節目の数
+  const goalSent = new Set();
+  function markStackSeen(t) {
+    if (!t || !isStack(t)) return;
+    const c = stackClock(t, time.now(), config);
+    milestoneSent.set(t.id, Math.max(milestoneSent.get(t.id) || 0, c.milestone));
+    if (c.reached) goalSent.add(t.id);
+  }
 
   // ---------- 操作（画面から呼ばれる） ----------
   const ctl = {
@@ -45,6 +55,8 @@ export function init(ctx) {
         return false;
       }
       overtimeSent.delete(taskId); tensionSent.delete(taskId);
+      milestoneSent.delete(taskId); goalSent.delete(taskId);
+      markStackSeen(res.task);
       if (res.comboBefore > 0 && res.comboAfter === 0) bus.emit('combo:changed', { count: 0 });
       ui.sound('start');
       ui.vibrate(20);
@@ -60,7 +72,8 @@ export function init(ctx) {
       // lastResult は保存の通知より前に入れる（画面がリザルトを描けるように）
       store.update((d) => { r = defeat(d, t.id, { now: time.now(), config }); ctl.lastResult = r; });
       burst(r);
-      bus.emit('task:defeated', { task: r.task, xp: r.xp, points: r.points, combo: r.combo, inTime: r.inTime, planned: r.planned });
+      const extra = r.mode === 'stack' ? { stackedMin: r.stackedMin } : {};
+      bus.emit('task:defeated', { task: r.task, xp: r.xp, points: r.points, combo: r.combo, inTime: r.inTime, planned: r.planned, mode: r.mode, ...extra });
       bus.emit('combo:changed', { count: r.combo });
       bus.emit('xp:gained', { amount: r.xp, total: r.total });
       r.levelUps.forEach((level) => bus.emit('level:up', { level }));
@@ -93,6 +106,12 @@ export function init(ctx) {
       ui.toast('最初からやり直せるようにしました');
     },
 
+    // 修行中も画面を点けたままにするか（既定OFF。時刻から計算するので消えても正しく続く）
+    toggleKeepAwake() {
+      store.update((d) => { d.settings.stackKeepAwake = !d.settings.stackKeepAwake; });
+      ui.toast(store.get().settings.stackKeepAwake ? '修行中も画面を点けたままにします' : '修行中は画面が消えてもOK（時間は正しく積まれます）');
+    },
+
     extend(add) {
       const t = activeTask(store.get());
       if (!t) return;
@@ -113,11 +132,15 @@ export function init(ctx) {
       class: 'bt-spark', style: `--a:${Math.round((360 / 14) * i + Math.random() * 12)}deg;--d:${70 + Math.round(Math.random() * 60)}px`,
     }));
     const rec = r.task.kind === 'recovery';
-    const fx = h('div', { class: 'bt-burst' + (rec ? ' rec' : ''), 'aria-live': 'polite' },
+    const stk = r.mode === 'stack';
+    const sub = stk
+      ? (r.inTime ? `目標達成 ×${config.IN_TIME_MULT}` : `${r.stackedMin}分 積んだ`)
+      : (r.inTime && !rec ? `時間内 ×${config.IN_TIME_MULT}` : null);
+    const fx = h('div', { class: 'bt-burst' + (rec ? ' rec' : '') + (stk ? ' stk' : ''), 'aria-live': 'polite' },
       h('div', { class: 'bt-ring' }), sparks,
-      h('div', { class: 'bt-burst-text' }, rec ? '回復！' : '撃破！'),
+      h('div', { class: 'bt-burst-text' }, rec ? '回復！' : stk ? '修行完了！' : '撃破！'),
       h('div', { class: 'bt-burst-xp num' }, `+${r.xp} XP`),
-      r.inTime && !rec ? h('div', { class: 'bt-burst-sub' }, `時間内 ×${config.IN_TIME_MULT}`) : null,
+      sub ? h('div', { class: 'bt-burst-sub' }, sub) : null,
       r.combo >= 2 ? h('div', { class: 'bt-burst-combo num' }, `${r.combo} COMBO!`) : null,
       r.levelUps.length ? h('div', { class: 'bt-burst-lv' }, `LEVEL UP → Lv ${r.levelUps[r.levelUps.length - 1]}`) : null,
     );
@@ -125,6 +148,23 @@ export function init(ctx) {
     overlay.appendChild(fx);
     setTimeout(() => fx.classList.add('out'), r.levelUps.length ? 1900 : 1300);
     setTimeout(() => fx.remove(), r.levelUps.length ? 2400 : 1800);
+  }
+
+  // ---------- 修行：目標到達の演出（そのまま続ければ「おかわり」） ----------
+  function goalFx() {
+    ui.sound('summit');
+    ui.vibrate([40, 60, 40, 60, 120]);
+    bus.emit('dot:say', { text: '目標達成！ここからはおかわり', mood: 'joy' });
+    const overlay = document.getElementById('overlay');
+    if (!overlay) return;
+    const fx = h('div', { class: 'bt-burst stk goal', 'aria-live': 'polite' },
+      h('div', { class: 'bt-ring' }),
+      h('div', { class: 'bt-burst-text' }, '目標達成！'),
+      h('div', { class: 'bt-burst-sub' }, `完了すれば XP×${config.IN_TIME_MULT}　続ければおかわり`));
+    fx.addEventListener('click', () => fx.remove());
+    overlay.appendChild(fx);
+    setTimeout(() => fx.classList.add('out'), 1600);
+    setTimeout(() => fx.remove(), 2100);
   }
 
   // ---------- ヘッダー：レベルと戦闘中チップ ----------
@@ -136,7 +176,11 @@ export function init(ctx) {
     const t = activeTask(s);
     const lp = levelProgress(s.player, config);
     hdr.innerHTML = '';
-    if (t) {
+    if (t && isStack(t)) {
+      const c = stackClock(t, time.now(), config);
+      hdr.className = 'bt-hdr fighting stack' + (c.reached ? ' reached' : '');
+      hdr.append(h('span', {}, '⏳'), h('b', { class: 'num' }, fmtClock(c.elapsedSec)));
+    } else if (t) {
       const c = battleClock(t, time.now(), config);
       hdr.className = 'bt-hdr fighting' + (c.overtime ? ' overtime' : '');
       hdr.append(h('span', {}, '⚔'), h('b', { class: 'num' }, c.overtime ? `+${fmtClock(-c.remainSec)}` : fmtClock(c.remainSec)));
@@ -150,14 +194,30 @@ export function init(ctx) {
 
   // ---------- 戦闘中は画面をスリープさせない ----------
   const wake = createWakeLock();
-  const syncWake = () => wake.set(!!activeTask(store.get()));
+  // 修行（長時間）は既定でスリープ防止しない。settings.stackKeepAwake で点けたままにできる
+  const syncWake = () => {
+    const s = store.get();
+    const t = activeTask(s);
+    wake.set(!!t && (!isStack(t) || !!s.settings?.stackKeepAwake));
+  };
   store.subscribe(syncWake);
   bus.on('app:ready', syncWake);
 
   // ---------- 毎秒：延長戦・緊張演出・表示更新 ----------
   function everySecond() {
     const t = activeTask(store.get());
-    if (t) {
+    if (t && isStack(t)) {
+      const c = stackClock(t, time.now(), config);
+      if (c.reached && !goalSent.has(t.id)) {
+        goalSent.add(t.id);
+        milestoneSent.set(t.id, c.milestone);
+        goalFx();   // 画面に戻ったときに達成していれば、ここで出る
+      } else if (c.milestone > (milestoneSent.get(t.id) || 0)) {
+        milestoneSent.set(t.id, c.milestone);
+        ui.sound('combo'); ui.vibrate(25);
+        bus.emit('dot:say', { text: `${c.milestone * config.STACK_MILESTONE_MIN}分 積んだ！`, mood: 'joy' });
+      }
+    } else if (t) {
       const c = battleClock(t, time.now(), config);
       if (c.tension && !tensionSent.has(t.id)) {
         tensionSent.add(t.id);
@@ -178,7 +238,8 @@ export function init(ctx) {
   // 起動時にすでに延長戦・緊張中なら、イベントは出し直さない（リロードのたびに騒がない）
   bus.on('app:ready', () => {
     const t = activeTask(store.get());
-    if (t) {
+    if (t && isStack(t)) markStackSeen(t);
+    else if (t) {
       const c = battleClock(t, time.now(), config);
       if (c.overtime) { overtimeSent.add(t.id); tensionSent.add(t.id); }
       else if (c.tension) tensionSent.add(t.id);

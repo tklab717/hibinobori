@@ -14,7 +14,7 @@
   days:     { [dateKey]: Day },        // 'YYYY-MM-DD'
   weeks:    { [weekKey]: Week },       // 'YYYY-Www'
   mountains: { currentId: string|null, climbed: ClimbRecord[] },
-  settings: { sound: true, haptics: true, dotLines: true }
+  settings: { sound: true, haptics: true, dotLines: true }  // F10：stackKeepAwake?（修行中も画面を点けたまま。未定義＝OFF）
 }
 ```
 
@@ -48,14 +48,22 @@
   doneAt?: ISO文字列,
   inTime?: true,                     // 目標タイム内に撃破したか
   templateId?: 'tpl_xxxx',
-  createdAt: ISO文字列
+  createdAt: ISO文字列,
+  // F10 修行クエスト（時間を積み上げる型）
+  mode?: 'sprint' | 'stack',         // 未定義は sprint（討伐。移行不要）
+  // stack のとき：estimateMin＝積み上げ目標（1日マップのブロックの長さ）、targetMin＝START時の積み上げ目標（下限）
+  stackedMin?: 72,                   // 撃破（修行完了）時に確定した積み上げ時間（分）
+  weightPlanned?: 'L',               // 登録時の重さ（撃破時に weight を積んだ時間からの重さで上書きする前の値）
 }
 ```
+- stack の `inTime` は「目標まで積めたか」の意味で入れる（F05・F06 は無改修で動く）
+- stack の `weight` は登録時は目標から、撃破時は実際に積んだ時間（おかわりは目標の +`STACK_OVERFLOW_CAP` まで）から決める（`config.stackWeight`）
 
 ## Template（定期タスク・決まった予定）
 ```js
 { id: 'tpl_xxxx', type: 'task' | 'block',
   title: '通勤', blockType?: BlockType, weight?: 'S'|'M'|'L',
+  mode?: 'stack', estimateMin?: 60,   // F10：くり返しの修行クエスト（mode 未定義は討伐）
   start?: '07:00', end?: '08:00',
   days: [1,2,3,4,5]  // 曜日（0=日〜6=土）
 }
