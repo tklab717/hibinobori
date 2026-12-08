@@ -1,10 +1,10 @@
 // Service Worker（オフライン対応）。
 // ファイルを足したら ASSETS に追加し、CACHE_VERSION を上げる（F09 で最終確認）。
-const CACHE_VERSION = 'hibinobori-v2';
+const CACHE_VERSION = 'hibinobori-v3';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './css/tokens.css', './css/base.css',
-  './assets/icon.svg', './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png',
+  './assets/icon.svg', './assets/apple-touch-icon-v2.png', './assets/icon-v2-192.png', './assets/icon-v2-512.png',
   './data/mountains.json',
   './js/main.js',
   './js/core/store.js', './js/core/bus.js', './js/core/time.js', './js/core/router.js',
@@ -26,14 +26,17 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// まずキャッシュ、なければネット（取れたらキャッシュに入れる）
+// ネット優先、つながらないときだけキャッシュ（更新がすぐ届くように）。
+// 取れたものはキャッシュに入れて、オフライン時に使う。
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE_VERSION).then((c) => c.put(e.request, copy));
+    fetch(e.request).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE_VERSION).then((c) => c.put(e.request, copy));
+      }
       return res;
-    }))
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });
