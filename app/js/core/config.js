@@ -54,6 +54,8 @@ export function rankOf(intendedRatio) { // S/A/B のみ（Cは作らない）
   return 'B';
 }
 export const REST_TICKETS_PER_WEEK = 1;
+export const RECOVERY_SLEEP_SHARE = 0.7;  // 回復スコアのうち睡眠の重み（残りが休憩）
+export const REST_GOAL_MIN = 30;         // 1日の休憩の目安（分）。回復スコアの満点ライン
 
 // ドット
 export const DOT_LINE_MS = 2000;
