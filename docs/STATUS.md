@@ -14,6 +14,7 @@
 | F07 | 見どころカード・地図リンク | F07-cards.md | `features/cards/` | F06 | 12/17 | ⬜ 未着手 | 山データの検証もここ |
 | F08 | 相棒キャラ「ドット」 | F08-dot.md | `features/dot/` | F00（イベントのみ） | 12/10〜12 | ✅ 完了 | 右下に常駐（バトル画面では右上）。表情8種＋セリフ集 `lines.js`。他機能からは `dot:say {text, mood?, ms?}`（mood: normal/ready/joy/tense/sweat/sleep/guide/tired）。セリフは待ち行列で重ならない。設定 `settings.dotLines` のON/OFF画面はF09で。sw.js の ASSETS に dot の logic.js/lines.js/ui.js/dot.css 追加はF09で。成長パーツはPhase 2 |
 | F09 | 公開（GitHub Pages）・仕上げ | F09-release.md | 全体 | 全部 | 12/18 | ⬜ 未着手 | |
+| F10 | 修行クエスト（時間を積み上げる型） | F10-stack.md | `features/quest/`・`features/battle/` | F01, F02 | — | ⬜ 未着手 | 「1時間勉強する」のような時間を積むクエスト用。方針確定済み（12/8） |
 
 ## 節目
 - **節目① 12/12 試せる版**：登録→START→撃破まで触れる（F01・F02・F03）

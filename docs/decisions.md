@@ -78,3 +78,9 @@
 - 締め忘れ：起動時・画面に戻ったときに古い順に自動で締める。起動直後のドットのあいさつを邪魔しないよう、自動締めでは `day:closed` を発行せず、トーストで知らせるだけ
 - 締めた後の撃破：`task:defeated`・`recovery:done` で結果を計算し直す（`day:closed` は再発行しない）
 - DayResult に表示用の項目を追加（quests・recovered・inTime・placed・placedDone・sleepH・restMin・awakeMin・intendedMin・idleMin・streak）。契約の項目（defeated・points・intendedRatio・planRate・recoveryScore・rank）の形は変えていない
+
+## 2026-12-08 F10 修行クエスト（方針）
+- 課題：「1時間勉強する」のような時間を積むこと自体が目的のクエストに、討伐型（目標タイム以内に倒す）が合わない
+- 決定：クエストに型を追加。`mode: 'sprint'（討伐・既定） | 'stack'（修行）`。呼び名は「修行」
+- 修行は積んだ時間が増える表示。目標到達で達成（inTime=true）。目標前に完了しても減点なし、積んだ時間分だけのごほうび（重さを実績の時間で S/M/L 判定）
+- 詳細は docs/features/F10-stack.md。data-model・config・イベント表の変更は実装セッションで追記する
