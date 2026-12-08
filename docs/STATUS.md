@@ -5,7 +5,7 @@
 | ID | 機能 | 仕様書 | フォルダ | 依存 | 目安 | 状態 | メモ |
 |---|---|---|---|---|---|---|---|
 | F00 | 土台（コア・PWA・テスト） | architecture.md | `js/core/` ほか | なし | 12/8 | ✅ 完了 | 骨組みを用意済み |
-| F01 | クエスト登録 | F01-quest.md | `features/quest/` | F00 | 12/9 | ⬜ 未着手 | |
+| F01 | クエスト登録 | F01-quest.md | `features/quest/` | F00 | 12/9 | ✅ 完了 | `mountQuestPanel(el,{date})` 提供済み。仮画面 `#/quests` はF03組み込み後に削除。sw.js の ASSETS に quest の logic.js/ui.js/quest.css 追加はF09で |
 | F02 | バトル（START・撃破・制限時間・コンボ・XP） | F02-battle.md | `features/battle/` | F01 | 12/10〜11 | ⬜ 未着手 | |
 | F03 | 1日マップ | F03-daymap.md | `features/daymap/` | F01 | 12/10〜11 | ⬜ 未着手 | |
 | F04 | HPと回復クエスト | F04-hp.md | `features/hp/` | F02 | 12/14 | ⬜ 未着手 | |
