@@ -33,6 +33,8 @@ export const HP_REST = 15;
 export const HP_MEAL = 10;
 export const SLEEP_GOAL_H = 7;
 export const HP_MAX_PENALTY = 10;       // 睡眠不足の翌日、上限をどれだけ下げるか（減点ではない）
+export const HP_DAY_START_H = 4;        // HPの1日の切り替え時刻（この時刻より前は前日扱い。夜ふかし中に朝の判定をしない）
+export const NAP_MAX_H = 3;             // これ未満の睡眠は仮眠＝休憩と同じ回復（朝の判定にしない）
 
 // 週の山
 export const CAMPS = [0.2, 0.4, 0.6, 0.8, 1.0];  // キャンプの位置（割合）。最後が山頂

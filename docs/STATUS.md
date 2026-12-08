@@ -8,7 +8,7 @@
 | F01 | クエスト登録 | F01-quest.md | `features/quest/` | F00 | 12/9 | ✅ 完了 | `mountQuestPanel(el,{date})` 提供済み。仮画面 `#/quests` はF03組み込み後に削除。sw.js の ASSETS に quest の logic.js/ui.js/quest.css 追加はF09で |
 | F02 | バトル（START・撃破・制限時間・コンボ・XP） | F02-battle.md | `features/battle/` | F01 | 12/10〜11 | ✅ 完了 | `#/battle?task=<id>` で出撃画面へ。撤退は `task:retreated`（F03は実績の取り消しに使う）。sw.js の ASSETS に battle の logic.js/ui.js/battle.css 追加はF09で |
 | F03 | 1日マップ | F03-daymap.md | `features/daymap/` | F01 | 12/10〜11 | ✅ 完了 | 「今日」画面＝1日マップ＋クエスト（タブ切替で `mountQuestPanel` を内包）。F05向けに `timeline.js` の `renderTimeline(el,{date,mode:'compare'})`。sw.js の ASSETS に daymap の logic.js/timeline.js/ui.js/daymap.css 追加はF09で。F01の仮画面 `#/quests`（下のタブ「クエスト」）は不要になったので削除してよい。12/8 改善：撃破したクエストを予定の列に名前＋撃破時刻で表示（置かずにこなした分も「撃破の印」で表示） |
-| F04 | HPと回復クエスト | F04-hp.md | `features/hp/` | F02 | 12/14 | ⬜ 未着手 | |
+| F04 | HPと回復クエスト | F04-hp.md | `features/hp/` | F02 | 12/14 | ✅ 完了 | ヘッダー左端にHPゲージ（`mountHpGauge(el)`）。タップでHPシート（上限・昨夜の睡眠・「寝る／起きた」）。撃破で減り、回復クエスト撃破で戻して `recovery:done` を発行。朝の判定は4時切り替え・実測→なければ1日マップの睡眠ブロック。F05向け：昨夜の睡眠は `player.lastSleep`。sw.js の ASSETS に hp の logic.js/gauge.js/hp.css 追加はF09で |
 | F05 | 夜のリザルト・連続記録 | F05-result.md | `features/result/` | F02, F03 | 12/15〜16 | ⬜ 未着手 | |
 | F06 | 週の山 | F06-mountain.md | `features/mountain/` | F02 | 12/14〜15 | ✅ 完了 | 画面 `#/mountain`（山選び→今週の山：SVGの山・ドットの位置・標高・キャンプ・内訳・登頂記録）。登頂演出は全画面で重ねる。週ptは撃破タスクから再計算（回復は週5ptまで）。campIndex は0始まり・山頂は summit のみ。sw.js の ASSETS に mountain の logic.js/ui.js/mountain.css 追加はF09で |
 | F07 | 見どころカード・地図リンク | F07-cards.md | `features/cards/` | F06 | 12/17 | ⬜ 未着手 | 山データの検証もここ |

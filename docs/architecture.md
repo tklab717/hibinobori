@@ -134,4 +134,6 @@ export function init({ store, bus, router, time, config, ui }) {
 
 F03の予定と実績のタイムラインは `features/daymap/timeline.js` の `renderTimeline(el, { date, mode: 'compare' })` で他の画面（F05）にも置ける（解除関数を返す）。
 
+F04のHPゲージは `features/hp/gauge.js` の `mountHpGauge(el)`（解除関数を返す）。F04がヘッダー（#header-slot）の左端に置く。タップでHPシート（HP・上限・昨夜の睡眠・「寝る／起きた」）が開く。
+
 F01のクエスト登録UIは、F03の画面から呼ばれる部品（`features/quest/ui.js` の `mountQuestPanel(el)`）として提供する。F03が未完成の間は、F01が仮の `#/quests` 画面を登録して動作確認してよい。

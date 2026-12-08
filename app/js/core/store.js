@@ -8,6 +8,7 @@ export function defaultState() {
     player: {
       xp: 0, level: 1, hp: 100, hpMax: 100, combo: 0,
       streak: 0, lastActiveDate: null, restTickets: 1, restTicketWeek: null,
+      hpDate: null, sleepStartAt: null, lastSleep: null,
     },
     tasks: {},
     templates: [],
