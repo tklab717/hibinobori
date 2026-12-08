@@ -10,7 +10,7 @@
 | F03 | 1日マップ | F03-daymap.md | `features/daymap/` | F01 | 12/10〜11 | ✅ 完了 | 「今日」画面＝1日マップ＋クエスト（タブ切替で `mountQuestPanel` を内包）。F05向けに `timeline.js` の `renderTimeline(el,{date,mode:'compare'})`。sw.js の ASSETS に daymap の logic.js/timeline.js/ui.js/daymap.css 追加はF09で。F01の仮画面 `#/quests`（下のタブ「クエスト」）は不要になったので削除してよい。12/8 改善：撃破したクエストを予定の列に名前＋撃破時刻で表示（置かずにこなした分も「撃破の印」で表示） |
 | F04 | HPと回復クエスト | F04-hp.md | `features/hp/` | F02 | 12/14 | ⬜ 未着手 | |
 | F05 | 夜のリザルト・連続記録 | F05-result.md | `features/result/` | F02, F03 | 12/15〜16 | ⬜ 未着手 | |
-| F06 | 週の山 | F06-mountain.md | `features/mountain/` | F02 | 12/14〜15 | ⬜ 未着手 | |
+| F06 | 週の山 | F06-mountain.md | `features/mountain/` | F02 | 12/14〜15 | ✅ 完了 | 画面 `#/mountain`（山選び→今週の山：SVGの山・ドットの位置・標高・キャンプ・内訳・登頂記録）。登頂演出は全画面で重ねる。週ptは撃破タスクから再計算（回復は週5ptまで）。campIndex は0始まり・山頂は summit のみ。sw.js の ASSETS に mountain の logic.js/ui.js/mountain.css 追加はF09で |
 | F07 | 見どころカード・地図リンク | F07-cards.md | `features/cards/` | F06 | 12/17 | ⬜ 未着手 | 山データの検証もここ |
 | F08 | 相棒キャラ「ドット」 | F08-dot.md | `features/dot/` | F00（イベントのみ） | 12/10〜12 | ✅ 完了 | 右下に常駐（バトル画面では右上）。表情8種＋セリフ集 `lines.js`。他機能からは `dot:say {text, mood?, ms?}`（mood: normal/ready/joy/tense/sweat/sleep/guide/tired）。セリフは待ち行列で重ならない。設定 `settings.dotLines` のON/OFF画面はF09で。sw.js の ASSETS に dot の logic.js/lines.js/ui.js/dot.css 追加はF09で。成長パーツはPhase 2 |
 | F09 | 公開（GitHub Pages）・仕上げ | F09-release.md | 全体 | 全部 | 12/18 | ⬜ 未着手 | |

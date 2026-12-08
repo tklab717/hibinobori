@@ -116,7 +116,7 @@ export function init({ store, bus, router, time, config, ui }) {
 | `recovery:done` | F04 hp | `{ task, kind }` | mountain, result |
 | `day:closed` | F05 result | `{ date, result }` | mountain, dot |
 | `week:progress` | F06 mountain | `{ weekKey, points, targetPoints, altitude, mountainId }` | cards, dot |
-| `mountain:camp` | F06 mountain | `{ mountainId, campIndex }` | cards, dot |
+| `mountain:camp` | F06 mountain | `{ mountainId, campIndex }`（0始まり。0〜3＝キャンプ1〜4。山頂は summit のみ） | cards, dot |
 | `mountain:summit` | F06 mountain | `{ mountainId, weekKey }` | cards, dot |
 | `dot:say` | だれでも | `{ text, mood?, ms? }` | dot |
 | `app:ready` | main.js | `{}` | 全機能 |
