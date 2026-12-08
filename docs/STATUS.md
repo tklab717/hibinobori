@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | F00 | 土台（コア・PWA・テスト） | architecture.md | `js/core/` ほか | なし | 12/8 | ✅ 完了 | 骨組みを用意済み |
 | F01 | クエスト登録 | F01-quest.md | `features/quest/` | F00 | 12/9 | ✅ 完了 | `mountQuestPanel(el,{date})` 提供済み。仮画面 `#/quests` はF03組み込み後に削除。sw.js の ASSETS に quest の logic.js/ui.js/quest.css 追加はF09で |
-| F02 | バトル（START・撃破・制限時間・コンボ・XP） | F02-battle.md | `features/battle/` | F01 | 12/10〜11 | ⬜ 未着手 | |
+| F02 | バトル（START・撃破・制限時間・コンボ・XP） | F02-battle.md | `features/battle/` | F01 | 12/10〜11 | ✅ 完了 | `#/battle?task=<id>` で出撃画面へ。撤退は `task:retreated`（F03は実績の取り消しに使う）。sw.js の ASSETS に battle の logic.js/ui.js/battle.css 追加はF09で |
 | F03 | 1日マップ | F03-daymap.md | `features/daymap/` | F01 | 12/10〜11 | ⬜ 未着手 | |
 | F04 | HPと回復クエスト | F04-hp.md | `features/hp/` | F02 | 12/14 | ⬜ 未着手 | |
 | F05 | 夜のリザルト・連続記録 | F05-result.md | `features/result/` | F02, F03 | 12/15〜16 | ⬜ 未着手 | |

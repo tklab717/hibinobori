@@ -1,0 +1,143 @@
+/* F02 バトル。色・余白は tokens.css の変数だけを使う */
+.bt { display: flex; flex-direction: column; gap: var(--sp-3); }
+.bt-title { font-size: var(--fs-l); font-weight: 800; letter-spacing: .12em; margin-top: var(--sp-2); }
+.bt-title small { font-size: var(--fs-s); font-weight: 400; letter-spacing: 0; }
+
+/* レベル・XP・コンボ */
+.bt-status { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); }
+.bt-lv { display: flex; align-items: baseline; gap: 2px; }
+.bt-lv-tag { font-size: var(--fs-xs); color: var(--text-2); font-weight: 700; }
+.bt-lv b { font-size: var(--fs-xl); line-height: 1; background: var(--neon-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bt-xp { flex: 1; min-width: 0; }
+.bt-xp-bar { height: 6px; background: var(--bg-2); border-radius: var(--r-pill); overflow: hidden; }
+.bt-xp-bar i { display: block; height: 100%; background: var(--neon-grad); box-shadow: var(--glow); transition: width .6s; }
+.bt-xp-text { font-size: var(--fs-xs); margin-top: var(--sp-1); }
+.bt-xp-text small { color: var(--text-3); }
+.bt-combo-chip { display: flex; flex-direction: column; align-items: center; line-height: 1.1; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-s); border: 1px solid var(--gold); color: var(--gold); animation: bt-glow-gold 1.6s ease-in-out infinite; }
+.bt-combo-chip b { font-size: var(--fs-l); }
+.bt-combo-chip small { font-size: 9px; letter-spacing: .08em; }
+.bt-combo-chip.sm { flex-direction: row; gap: var(--sp-1); align-items: baseline; padding: 2px var(--sp-2); }
+.bt-combo-chip.sm b { font-size: var(--fs-m); }
+
+/* 敵の一覧 */
+.bt-enemies { display: flex; flex-direction: column; gap: var(--sp-2); }
+.bt-enemy-row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.bt-enemy-row.open { border-color: var(--neon-violet); box-shadow: var(--glow); }
+.bt-enemy-main { width: 100%; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); text-align: left; min-height: 56px; }
+.bt-enemy-name { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-badge { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--r-s); font-size: var(--fs-s); font-weight: 800; background: var(--surface-2); }
+.bt-badge.w-S { color: var(--neon-cyan); box-shadow: inset 0 0 0 1px var(--neon-cyan); }
+.bt-badge.w-M { color: var(--neon-violet); box-shadow: inset 0 0 0 1px var(--neon-violet); }
+.bt-badge.w-L { color: var(--hot); box-shadow: inset 0 0 0 1px var(--hot); }
+.bt-badge.rec { box-shadow: inset 0 0 0 1px var(--ok); }
+.bt-tag { flex: none; font-size: var(--fs-xs); color: var(--text-2); background: var(--bg-2); padding: 2px var(--sp-2); border-radius: var(--r-pill); }
+
+.bt-picker { padding: 0 var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); animation: bt-in .2s ease-out; }
+.bt-go { letter-spacing: .25em; }
+.bt-go small { font-size: var(--fs-s); letter-spacing: 0; opacity: .85; }
+.bt-picker-hint { font-size: var(--fs-xs); text-align: center; }
+.bt-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); justify-content: center; }
+.bt-chip { min-width: 50px; height: 40px; padding: 0 var(--sp-2); border-radius: var(--r-pill); background: var(--bg-2); border: 1px solid var(--line); font-weight: 700; font-size: var(--fs-s); }
+.bt-chip .num { font-size: var(--fs-m); margin-right: 1px; }
+.bt-chip.rec { border-color: var(--gold); color: var(--gold); }
+.bt-chip.bt-jab { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+.bt-chip:active, .bt-go:active, .bt-defeat:active { transform: scale(.96); }
+
+.bt-empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); text-align: center; padding: var(--sp-5); }
+.bt-empty b { font-size: var(--fs-l); }
+
+/* 戦闘画面 */
+.bt-fight {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
+  min-height: calc(100dvh - var(--header-h) - var(--tabbar-h) - var(--safe-top) - var(--safe-bottom) - var(--sp-4) - var(--sp-5));
+}
+.bt-fight-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+.bt-vs { font-size: var(--fs-xs); letter-spacing: .4em; color: var(--hot); font-weight: 800; }
+.bt-fight.rec .bt-vs { color: var(--ok); }
+.bt-fight-name { font-size: var(--fs-xl); font-weight: 800; text-align: center; line-height: 1.3; word-break: break-word; }
+.bt-hpbar { width: 100%; height: 10px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-pill); overflow: hidden; }
+.bt-hpbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--hot), var(--neon-violet)); box-shadow: 0 0 12px var(--hot); transition: width 1s linear; }
+.bt-fight.rec .bt-hpbar i { background: linear-gradient(90deg, var(--ok), var(--neon-cyan)); box-shadow: 0 0 12px var(--ok); }
+.bt-fight.overtime .bt-hpbar i { background: var(--warn); }
+
+.bt-enemy { width: 46vw; max-width: 190px; aspect-ratio: 1; margin: var(--sp-2) 0; animation: bt-float 3s ease-in-out infinite; }
+.bt-enemy.w-S { width: 38vw; max-width: 150px; }
+.bt-enemy.w-L { width: 54vw; max-width: 220px; }
+.bt-enemy-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 14px var(--hot)); }
+.bt-crystal { fill: var(--surface); stroke: var(--hot); stroke-width: 3; stroke-linejoin: round; }
+.bt-inner { fill: var(--bg-2); stroke: var(--neon-violet); stroke-width: 1.5; opacity: .8; }
+.bt-eyes path { fill: var(--hot); }
+.bt-crack { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity .4s; }
+.bt-enemy.crack1 .c1, .bt-enemy.crack2 .c2, .bt-enemy.crack3 .c3 { opacity: .9; }
+.bt-enemy.rec .bt-enemy-svg { filter: drop-shadow(0 0 14px var(--ok)); }
+.bt-enemy.rec .bt-crystal { stroke: var(--ok); }
+.bt-enemy.rec .bt-eyes path { fill: var(--ok); }
+.bt-fight.tension .bt-enemy { animation: bt-shake .5s ease-in-out infinite; }
+.bt-fight.overtime .bt-enemy-svg { filter: drop-shadow(0 0 14px var(--warn)); }
+.bt-fight.overtime .bt-crystal { stroke: var(--warn); }
+
+.bt-clock-label { font-size: var(--fs-s); letter-spacing: .3em; color: var(--text-2); font-weight: 700; }
+.bt-clock { font-size: var(--fs-huge); line-height: 1; letter-spacing: .02em; text-shadow: 0 0 18px rgba(0, 194, 255, .45); }
+.bt-fight.tension .bt-clock, .bt-fight.tension .bt-clock-label { color: var(--hot); text-shadow: 0 0 18px var(--hot); animation: bt-pulse 1s ease-in-out infinite; }
+.bt-fight.overtime .bt-clock, .bt-fight.overtime .bt-clock-label { color: var(--warn); text-shadow: 0 0 18px var(--warn); }
+.bt-target { font-size: var(--fs-s); }
+
+.bt-jab-panel { width: 100%; display: flex; flex-direction: column; gap: var(--sp-2); align-items: center; padding: var(--sp-3); border: 1px solid var(--neon-cyan); border-radius: var(--r-m); background: var(--bg-2); animation: bt-in .25s ease-out; }
+.bt-jab-panel[hidden] { display: none; }
+.bt-jab-panel b { color: var(--neon-cyan); }
+
+.bt-actions { width: 100%; margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding-top: var(--sp-3); }
+.bt-defeat { letter-spacing: .5em; font-size: var(--fs-xl); padding: var(--sp-5); }
+.bt-fight.rec .bt-defeat { letter-spacing: .2em; background: linear-gradient(90deg, var(--ok), var(--neon-cyan)); }
+.bt-retreat { font-size: var(--fs-xs); color: var(--text-3); padding: var(--sp-2); }
+
+/* 撃破リザルト */
+.bt-result { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); padding: var(--sp-5) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-4); animation: bt-in .3s ease-out; }
+.bt-result-head { text-align: center; }
+.bt-result-title { font-size: var(--fs-xxl); font-weight: 900; letter-spacing: .15em; line-height: 1.1; background: var(--neon-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bt-result-name { color: var(--text-2); margin-top: var(--sp-1); }
+.bt-result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.bt-stat { background: var(--bg-2); border-radius: var(--r-m); padding: var(--sp-3); display: flex; flex-direction: column; align-items: center; }
+.bt-stat b { font-size: var(--fs-xl); line-height: 1.1; }
+.bt-stat b.xp { color: var(--neon-cyan); }
+.bt-stat b.combo { color: var(--gold); }
+.bt-stat small { font-size: var(--fs-xs); color: var(--text-2); text-align: center; }
+.bt-levelup { text-align: center; font-weight: 900; letter-spacing: .12em; color: var(--gold); padding: var(--sp-2); border: 1px solid var(--gold); border-radius: var(--r-m); animation: bt-glow-gold 1.2s ease-in-out infinite; }
+.bt-hint { font-size: var(--fs-xs); text-align: center; }
+.bt-back { align-self: center; }
+
+/* 撃破エフェクト（#overlay に出る） */
+.bt-burst { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); background: radial-gradient(circle, rgba(11, 16, 38, .55), rgba(11, 16, 38, .88)); animation: bt-fade-in .15s ease-out; transition: opacity .45s; }
+.bt-burst.out { opacity: 0; pointer-events: none; }
+.bt-ring { position: absolute; top: 50%; left: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 4px solid var(--neon-cyan); box-shadow: var(--glow), inset var(--glow); animation: bt-ring .7s ease-out forwards; }
+.bt-burst.rec .bt-ring { border-color: var(--ok); }
+.bt-spark { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); animation: bt-spark .7s ease-out forwards; }
+.bt-burst-text { font-size: var(--fs-huge); font-weight: 900; letter-spacing: .1em; line-height: 1; background: var(--neon-grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 16px rgba(122, 92, 255, .7)); animation: bt-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+.bt-burst-xp { font-size: var(--fs-xxl); color: var(--neon-cyan); text-shadow: var(--glow); animation: bt-rise .6s .1s ease-out both; }
+.bt-burst-sub { color: var(--text-2); font-weight: 700; animation: bt-rise .6s .2s ease-out both; }
+.bt-burst-combo { font-size: var(--fs-xl); color: var(--gold); text-shadow: 0 0 14px var(--gold); animation: bt-pop .5s .3s cubic-bezier(.2, 1.6, .4, 1) both; }
+.bt-burst-lv { margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-4); border: 2px solid var(--gold); border-radius: var(--r-pill); color: var(--gold); font-weight: 900; letter-spacing: .1em; animation: bt-pop .5s .55s cubic-bezier(.2, 1.6, .4, 1) both, bt-glow-gold 1s .9s ease-in-out infinite; }
+
+/* ヘッダー */
+.bt-hdr { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); font-size: var(--fs-xs); color: var(--text-2); }
+.bt-hdr-lv b { color: var(--text); font-size: var(--fs-s); margin-left: 2px; }
+.bt-hdr-xp { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--bg-2); overflow: hidden; }
+.bt-hdr-xp i { display: block; height: 100%; background: var(--neon-grad); }
+.bt-hdr.fighting { border-color: var(--hot); color: var(--hot); box-shadow: 0 0 10px rgba(255, 79, 122, .35); }
+.bt-hdr.fighting b { color: var(--text); font-size: var(--fs-s); }
+.bt-hdr.overtime { border-color: var(--warn); color: var(--warn); box-shadow: none; }
+
+@keyframes bt-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes bt-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bt-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes bt-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-1deg); } 75% { transform: translateX(3px) rotate(1deg); } }
+@keyframes bt-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+@keyframes bt-glow-gold { 0%, 100% { box-shadow: 0 0 0 rgba(255, 211, 107, 0); } 50% { box-shadow: 0 0 14px rgba(255, 211, 107, .55); } }
+@keyframes bt-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+@keyframes bt-spark { from { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--d)) scale(.2); opacity: 0; } }
+@keyframes bt-pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bt-rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-enemy, .bt-fight.tension .bt-enemy, .bt-combo-chip, .bt-levelup { animation: none; }
+}

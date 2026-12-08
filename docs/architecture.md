@@ -107,6 +107,7 @@ export function init({ store, bus, router, time, config, ui }) {
 | `task:started` | F02 battle | `{ task, targetMinutes }` | daymap（実績記録）, dot, hp |
 | `task:overtime` | F02 battle | `{ task }` | dot |
 | `task:defeated` | F02 battle | `{ task, xp, points, combo, inTime, planned }` | mountain, hp, result, dot |
+| `task:retreated` | F02 battle | `{ task }`（status は todo に戻る） | daymap（記録中の実績を取り消す）, dot |
 | `combo:changed` | F02 battle | `{ count }` | dot |
 | `xp:gained` | F02 battle | `{ amount, total }` | dot |
 | `level:up` | F02 battle | `{ level }` | dot, quest（上限の更新） |
@@ -126,7 +127,7 @@ export function init({ store, bus, router, time, config, ui }) {
 | ルート | 担当 | 内容 |
 |---|---|---|
 | `#/today` | F03 daymap（F01のクエスト一覧を内包） | 1日マップと今日のクエスト |
-| `#/battle` | F02 battle | 戦闘中のタイマー画面 |
+| `#/battle` | F02 battle | 出撃（敵の一覧→目標タイムでSTART）・戦闘中のタイマー・撃破リザルト。`#/battle?task=<id>` でその敵の目標タイム選択を開いて表示 |
 | `#/mountain` | F06 mountain | 今週の山と標高 |
 | `#/result` | F05 result | 夜のリザルト・記録 |
 

@@ -1,15 +1,174 @@
-// F02 バトル
+// F02 バトル（START・撃破・制限時間・コンボ・XP）
 // 仕様: docs/features/F02-battle.md
 // このフォルダは F02 の担当セッションだけが編集する。
 // 他の機能とは bus のイベントでつながる（docs/architecture.md のイベント表）。
+//
+// ほかの画面から出撃させたいときは  location.hash = '#/battle?task=<taskId>'
+// （その敵の目標タイム選択が開いた状態で表示される）
+import {
+  activeTask, startBattle, defeat, retreat, extendTarget, battleClock, fmtClock, levelProgress,
+} from './logic.js';
+import { renderBattle } from './ui.js';
 
-export function init({ store, bus, router, time, config, ui }) {
-  // 仮の画面。実装時に置き換える。
+function loadCss() {
+  if (document.querySelector('link[data-feature="battle"]')) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = new URL('./battle.css', import.meta.url).href;
+  link.dataset.feature = 'battle';
+  document.head.appendChild(link);
+}
+
+export function init(ctx) {
+  const { store, bus, router, time, config, ui } = ctx;
+  const { h } = ui;
+  loadCss();
+
+  // ---------- 毎秒の時計 ----------
+  const tickers = new Set();
+  const overtimeSent = new Set();   // task:overtime は1体につき1回
+  const tensionSent = new Set();
+
+  // ---------- 操作（画面から呼ばれる） ----------
+  const ctl = {
+    lastResult: null,
+    onTick(fn) { tickers.add(fn); return () => tickers.delete(fn); },
+
+    start(taskId, targetMin) {
+      let res;
+      ctl.lastResult = null;
+      try {
+        store.update((d) => { res = startBattle(d, taskId, { now: time.now(), config, targetMin }); });
+      } catch (e) {
+        ui.toast(e.message);
+        return false;
+      }
+      overtimeSent.delete(taskId); tensionSent.delete(taskId);
+      if (res.comboBefore > 0 && res.comboAfter === 0) bus.emit('combo:changed', { count: 0 });
+      ui.sound('start');
+      ui.vibrate(20);
+      bus.emit('task:started', { task: res.task, targetMinutes: res.task.targetMin });
+      if (router.current() !== 'battle' || location.hash.includes('?')) router.go('battle');
+      return true;
+    },
+
+    defeat() {
+      const t = activeTask(store.get());
+      if (!t) return null;
+      let r;
+      // lastResult は保存の通知より前に入れる（画面がリザルトを描けるように）
+      store.update((d) => { r = defeat(d, t.id, { now: time.now(), config }); ctl.lastResult = r; });
+      burst(r);
+      bus.emit('task:defeated', { task: r.task, xp: r.xp, points: r.points, combo: r.combo, inTime: r.inTime, planned: r.planned });
+      bus.emit('combo:changed', { count: r.combo });
+      bus.emit('xp:gained', { amount: r.xp, total: r.total });
+      r.levelUps.forEach((level) => bus.emit('level:up', { level }));
+      return r;
+    },
+
+    retreat() {
+      const t = activeTask(store.get());
+      if (!t) return;
+      let task;
+      store.update((d) => { task = retreat(d, t.id); });
+      ui.toast('撤退しました。またいつでも出撃できる');
+      bus.emit('task:retreated', { task });
+    },
+
+    extend(add) {
+      const t = activeTask(store.get());
+      if (!t) return;
+      store.update((d) => { extendTarget(d, t.id, { now: time.now(), add }); });
+      ui.vibrate(15);
+    },
+  };
+
+  // ---------- 撃破演出（画面の上に一瞬だけ） ----------
+  function burst(r) {
+    const overlay = document.getElementById('overlay');
+    ui.sound('defeat');
+    if (r.combo >= 2) setTimeout(() => ui.sound('combo'), 380);
+    if (r.levelUps.length) setTimeout(() => ui.sound('summit'), 700);
+    ui.vibrate(r.combo >= 2 ? [30, 40, 30, 40, 90] : [30, 40, 80]);
+    if (!overlay) return;
+    const sparks = Array.from({ length: 14 }, (_, i) => h('span', {
+      class: 'bt-spark', style: `--a:${Math.round((360 / 14) * i + Math.random() * 12)}deg;--d:${70 + Math.round(Math.random() * 60)}px`,
+    }));
+    const rec = r.task.kind === 'recovery';
+    const fx = h('div', { class: 'bt-burst' + (rec ? ' rec' : ''), 'aria-live': 'polite' },
+      h('div', { class: 'bt-ring' }), sparks,
+      h('div', { class: 'bt-burst-text' }, rec ? '回復！' : '撃破！'),
+      h('div', { class: 'bt-burst-xp num' }, `+${r.xp} XP`),
+      r.inTime && !rec ? h('div', { class: 'bt-burst-sub' }, `時間内 ×${config.IN_TIME_MULT}`) : null,
+      r.combo >= 2 ? h('div', { class: 'bt-burst-combo num' }, `${r.combo} COMBO!`) : null,
+      r.levelUps.length ? h('div', { class: 'bt-burst-lv' }, `LEVEL UP → Lv ${r.levelUps[r.levelUps.length - 1]}`) : null,
+    );
+    fx.addEventListener('click', () => fx.remove());
+    overlay.appendChild(fx);
+    setTimeout(() => fx.classList.add('out'), r.levelUps.length ? 1900 : 1300);
+    setTimeout(() => fx.remove(), r.levelUps.length ? 2400 : 1800);
+  }
+
+  // ---------- ヘッダー：レベルと戦闘中チップ ----------
+  const slot = document.getElementById('header-slot');
+  const hdr = h('a', { class: 'bt-hdr', href: '#/battle', 'aria-label': 'バトルへ' });
+  if (slot) slot.appendChild(hdr);
+  function renderHeader() {
+    const s = store.get();
+    const t = activeTask(s);
+    const lp = levelProgress(s.player, config);
+    hdr.innerHTML = '';
+    if (t) {
+      const c = battleClock(t, time.now(), config);
+      hdr.className = 'bt-hdr fighting' + (c.overtime ? ' overtime' : '');
+      hdr.append(h('span', {}, '⚔'), h('b', { class: 'num' }, c.overtime ? `+${fmtClock(-c.remainSec)}` : fmtClock(c.remainSec)));
+    } else {
+      hdr.className = 'bt-hdr';
+      hdr.append(h('span', { class: 'bt-hdr-lv' }, 'Lv', h('b', { class: 'num' }, s.player.level)),
+        h('span', { class: 'bt-hdr-xp' }, h('i', { style: `width:${Math.round(lp.ratio * 100)}%` })));
+    }
+  }
+  store.subscribe(renderHeader);
+
+  // ---------- 毎秒：延長戦・緊張演出・表示更新 ----------
+  function everySecond() {
+    const t = activeTask(store.get());
+    if (t) {
+      const c = battleClock(t, time.now(), config);
+      if (c.tension && !tensionSent.has(t.id)) {
+        tensionSent.add(t.id);
+        ui.sound('tension'); ui.vibrate(40);
+        bus.emit('dot:say', { text: 'あと少し、追い込もう', mood: 'tense' });
+      }
+      if (c.overtime && !overtimeSent.has(t.id)) {
+        overtimeSent.add(t.id);
+        bus.emit('task:overtime', { task: t });
+      }
+    }
+    renderHeader();
+    tickers.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
+  }
+  setInterval(everySecond, 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') everySecond(); });
+
+  // 起動時にすでに延長戦・緊張中なら、イベントは出し直さない（リロードのたびに騒がない）
+  bus.on('app:ready', () => {
+    const t = activeTask(store.get());
+    if (t) {
+      const c = battleClock(t, time.now(), config);
+      if (c.overtime) { overtimeSent.add(t.id); tensionSent.add(t.id); }
+      else if (c.tension) tensionSent.add(t.id);
+    }
+    renderHeader();
+  });
+
+  // 戦闘中のタスクが別の画面で変更・削除されたとき（画面は store の購読で描き直される）
+  bus.on('task:updated', ({ task }) => {
+    if (task && task.status === 'active') renderHeader();
+  });
+
   router.register('battle', {
     title: 'バトル', icon: '⚔', order: 20,
-    render(el) {
-      el.innerHTML = `<div class="placeholder"><b>バトル</b>F02 で実装予定<br><small>docs/features/F02-battle.md</small></div>`;
-    },
+    render: (el) => renderBattle(el, ctx, ctl),
   });
-  // TODO(F02): 実装
 }
