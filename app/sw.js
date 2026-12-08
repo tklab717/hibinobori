@@ -1,6 +1,6 @@
 // Service Worker（オフライン対応）。
 // ファイルを足したら ASSETS に追加し、CACHE_VERSION を上げる（F09 で最終確認）。
-const CACHE_VERSION = 'hibinobori-v3';
+const CACHE_VERSION = 'hibinobori-v4';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './css/tokens.css', './css/base.css',

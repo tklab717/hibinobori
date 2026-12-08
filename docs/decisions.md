@@ -30,3 +30,8 @@
 - 原因：`sw.js` が「キャッシュ優先」だったため、iPhoneに残った古い index.html と壊れたアイコンが出され続けていた（更新が届かない）
 - 対応：`sw.js` を「ネット優先・オフライン時のみキャッシュ」に変更（CACHE_VERSION v3）。今後の更新もすぐ届く
 - アイコンは古いキャッシュと別物になるよう名前を変更：`apple-touch-icon-v2.png`（180）・`icon-v2-192.png`・`icon-v2-512.png`
+
+## 2026-12-08 manifest からSVGアイコンを外す
+- 症状：iPhoneのホーム画面アイコンが「ヒ」の1文字（iOSの代わりアイコン）になる
+- 原因：manifest の icons にSVGが入っていると、iOSはPNGも含めてアイコンを使わず頭文字アイコンにする（WebKit Bug 256429）
+- 対応：manifest の icons はPNG（180/192/512）だけにする。SVGはブラウザのタブ用（index.html の link rel="icon"）にだけ使う。CACHE_VERSION v4
