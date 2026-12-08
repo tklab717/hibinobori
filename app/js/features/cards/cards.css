@@ -1,7 +1,7 @@
 /* F07 見どころカード・図鑑 */
 
 /* チップ（入手の知らせ） */
-.cards-chip { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + var(--safe-bottom) + var(--sp-3)); width: calc(100% - var(--sp-6)); max-width: calc(var(--max-w) - var(--sp-6)); display: flex; align-items: stretch; background: var(--bg-2); border: 1px solid var(--gold); border-radius: var(--r-m); box-shadow: var(--shadow), 0 0 18px rgba(255, 211, 107, .25); animation: cards-in .35s cubic-bezier(.2, .9, .3, 1.2); z-index: 25; }
+.cards-chip { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) * 2 + var(--safe-bottom)); width: calc(100% - var(--sp-6)); max-width: calc(var(--max-w) - var(--sp-6)); display: flex; align-items: stretch; background: var(--bg-2); border: 1px solid var(--gold); border-radius: var(--r-m); box-shadow: var(--shadow), 0 0 18px rgba(255, 211, 107, .25); animation: cards-in .35s cubic-bezier(.2, .9, .3, 1.2); z-index: 25; }
 .cards-chip.out { opacity: 0; transform: translate(-50%, 12px); transition: opacity .3s, transform .3s; }
 .cards-chip-main { flex: 1; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); text-align: left; min-width: 0; }
 .cards-chip-icon { font-size: var(--fs-xl); color: var(--gold); filter: drop-shadow(0 0 6px var(--gold)); }
