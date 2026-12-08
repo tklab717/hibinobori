@@ -14,8 +14,9 @@ input, select, textarea { font: inherit; color: var(--text); }
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: var(--sp-2); font-weight: 800; letter-spacing: .08em; }
-.brand img { border-radius: 7px; }
-.header-slot { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-s); color: var(--text-2); }
+.brand img { border-radius: 7px; flex: none; }
+.brand span { white-space: nowrap; }
+.header-slot { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-s); color: var(--text-2); }
 
 .view {
   max-width: var(--max-w); margin: 0 auto; min-height: 100%;
@@ -52,3 +53,11 @@ input, select, textarea { font: inherit; color: var(--text); }
 .section-title { font-size: var(--fs-s); color: var(--text-2); letter-spacing: .12em; margin: var(--sp-5) 0 var(--sp-2); }
 .placeholder { border: 1px dashed var(--line); border-radius: var(--r-m); padding: var(--sp-5); text-align: center; color: var(--text-2); }
 .placeholder b { display: block; color: var(--text); font-size: var(--fs-l); margin-bottom: var(--sp-2); }
+
+/* 起動画面（F09）。main.js が起動完了で .out を付けて消す */
+.splash { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: var(--bg); transition: opacity .45s; }
+.splash img { width: min(72vw, 320px); height: auto; animation: splash-in .6s ease-out both; }
+.splash.out { opacity: 0; pointer-events: none; }
+@keyframes splash-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+/* 幅が狭い端末ではロゴの文字を隠し、ヘッダーの部品を1行に収める */
+@media (max-width: 400px) { .brand span { display: none; } }

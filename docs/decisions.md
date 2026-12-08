@@ -103,3 +103,13 @@
 - 節目（15分ごと）・目標到達はドットのセリフ（dot:say）と効果音で知らせる。新しいイベントは足していない。リロード直後は済んだ節目を出し直さない
 - 回復クエストは修行型にしない（kind:'recovery' のときは mode を外す）
 - ドット（F08）に修行用の場面 stackStart・stackGoal・stackDone を追加（task:started の task.mode と task:defeated の mode を見る）。討伐の「時間内に撃破！XP2倍！」が修行で出ないようにするため
+
+## 2026-12-08 F09 公開・仕上げ
+- `main.js`：FEATURES に `settings` を追加。起動完了（app:ready の直後）で起動画面 `#splash` を消す処理を追加（最低0.7秒表示）
+- `index.html`：起動画面 `<div id="splash">`（`assets/logo-splash.svg`。design/ から背景の四角を除いて複製）
+- `base.css`：起動画面のスタイル。ヘッダーに ⚙ が増えたので、ロゴ文字を折り返さない・幅400px以下では文字を隠す・header-slot の間隔を sp-3→sp-2
+- `sw.js`：ASSETS を公開ルートの全ファイル（tests と dev-fixtures を除く）に。CACHE_VERSION を v6。漏れは `tests/sw.test.js` が main.js からの import をたどって検出する
+- F01 の仮画面 `#/quests` を削除（今日の画面に内包済み）
+- イベント `settings:changed { key, value }` を追加（発行は F09 settings のみ）
+- 設定のスイッチに `stackKeepAwake`（F10）も並べる。保存データの形は変えていない
+- 書き出しファイルの形：`{ app:'hibinobori', appVersion, schema, exportedAt, data:<状態> }`。読み込みは包んでいない生の状態も受け付け、`migrate` で補う。schema が新しすぎるデータは断る

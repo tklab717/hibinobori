@@ -21,12 +21,6 @@ export function init(ctx) {
   setContext(ctx);
   loadCss();
 
-  // 仮画面（F03 の「今日」画面に組み込まれたら削除する）
-  router.register('quests', {
-    title: 'クエスト', icon: '✦', order: 15,
-    render: (el) => mountQuestPanel(el),
-  });
-
   // 定期タスクの生成：起動時と、日付が変わってから戻ってきたとき
   let lastDate = null;
   function ensureToday() {
