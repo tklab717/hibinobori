@@ -26,6 +26,7 @@
 - 対象はスマホ（iPhone Safari）優先。片手操作・縦画面
 - UIの文言は日本語。コードのコメントも日本語でよい
 - 色・余白・フォントは `app/css/tokens.css` の変数だけを使う（直書きしない）
+- 公開ルート `app/` にファイルを足したら `app/sw.js` の ASSETS に追加し、`CACHE_VERSION` を上げる（`tests/sw.test.js` が漏れを検出する）
 
 ## 起動とテスト
 

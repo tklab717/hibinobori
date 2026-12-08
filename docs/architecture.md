@@ -44,7 +44,8 @@ hibinobori/
     │       ├─ result/       F05 夜のリザルト・連続記録
     │       ├─ mountain/     F06 週の山
     │       ├─ cards/        F07 見どころカード・地図リンク
-    │       └─ dot/          F08 相棒キャラ「ドット」
+    │       ├─ dot/          F08 相棒キャラ「ドット」
+    │       └─ settings/     F09 設定・データの書き出し／読み込み
     └─ tests/
         ├─ run.html          テストランナー（ブラウザで開く）
         ├─ harness.js        小さなテスト関数（test / assert）
@@ -119,6 +120,7 @@ export function init({ store, bus, router, time, config, ui }) {
 | `mountain:camp` | F06 mountain | `{ mountainId, campIndex }`（0始まり。0〜3＝キャンプ1〜4。山頂は summit のみ） | cards, dot |
 | `mountain:summit` | F06 mountain | `{ mountainId, weekKey }` | cards, dot |
 | `dot:say` | だれでも | `{ text, mood?, ms? }` | dot |
+| `settings:changed` | F09 settings | `{ key, value }`（設定画面でスイッチを切り替えたとき。保存は済んでいる） | （今は購読なし。store を見ればよい） |
 | `app:ready` | main.js | `{}` | 全機能 |
 
 イベントを足すときはこの表に追記し、`docs/decisions.md` に1行残す。
@@ -132,6 +134,7 @@ export function init({ store, bus, router, time, config, ui }) {
 | `#/mountain` | F06 mountain | 今週の山と標高 |
 | `#/result` | F05 result | 夜のリザルト・記録 |
 | `#/zukan` | F07 cards | 山の図鑑（手に入れた見どころカード・地図で見る） |
+| `#/settings` | F09 settings | 設定（タブには出さない。ヘッダー右の ⚙ から）。`hidden: true` で登録 |
 
 F03の予定と実績のタイムラインは `features/daymap/timeline.js` の `renderTimeline(el, { date, mode: 'compare' })` で他の画面（F05）にも置ける（解除関数を返す）。
 

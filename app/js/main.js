@@ -16,6 +16,7 @@ const FEATURES = [
   ['mountain', () => import('./features/mountain/index.js')],
   ['cards', () => import('./features/cards/index.js')],
   ['dot', () => import('./features/dot/index.js')],
+  ['settings', () => import('./features/settings/index.js')],
 ];
 
 async function boot() {
@@ -45,10 +46,24 @@ async function boot() {
 
   router.start();
   bus.emit('app:ready', {});
+  hideSplash();
 
   if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
     navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('[sw]', e));
   }
 }
 
-boot();
+// 起動画面（index.html の #splash）。最低限の時間だけ見せてからフェードで消す
+const SPLASH_MIN_MS = 700;
+const bootAt = performance.now();
+function hideSplash() {
+  const el = document.getElementById('splash');
+  if (!el) return;
+  const wait = Math.max(0, SPLASH_MIN_MS - (performance.now() - bootAt));
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 500);
+  }, wait);
+}
+
+boot().catch((e) => { console.error('[main] 起動に失敗', e); hideSplash(); });

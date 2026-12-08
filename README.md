@@ -15,6 +15,7 @@ python3 -m http.server 8000
 - ルール：`CLAUDE.md`（Codex は `AGENTS.md`、同じ内容）
 - 進み具合：`docs/STATUS.md`
 - 新しいセッションの始め方：`docs/session-prompts.md`
+- 公開とiPhoneへのインストール：`docs/release.md`
 
 ## フォルダ
 - `app/` アプリ本体（GitHub Pages の公開ルート）
