@@ -2,7 +2,7 @@
 // 出撃（敵の一覧→目標タイムを選んでSTART）／戦闘（残り時間・敵のHP・撃破）／撃破リザルト（次の敵）
 import {
   activeTask, battleClock, fmtClock, suggestTargets, isJab, enemiesOf, nextEnemy,
-  currentCombo, levelProgress, lastDefeatAt,
+  currentCombo, levelProgress, lastDefeatAt, isPaused,
 } from './logic.js';
 
 const WEIGHT_LABEL = { S: 'S', M: 'M', L: 'L' };
@@ -69,6 +69,7 @@ export function renderBattle(el, ctx, ctl) {
 
   // ---------- 目標タイムの選択（チップを押したら即START） ----------
   function picker(t, s) {
+    if (isPaused(t)) return resumePanel(t);
     const sg = suggestTargets(s, t, config);
     const go = (m) => ctl.start(t.id, m);
     return h('div', { class: 'bt-picker' },
@@ -80,6 +81,18 @@ export function renderBattle(el, ctx, ctl) {
         sg.choices.map((m) => h('button', {
           type: 'button', class: 'bt-chip' + (m === sg.recommended ? ' rec' : ''), onclick: () => go(m),
         }, h('span', { class: 'num' }, m), '分'))),
+    );
+  }
+
+  // ---------- 中断中のクエスト：続きから再開 ----------
+  function resumePanel(t) {
+    const target = t.targetMin ? `目標 ${t.targetMin}分` : '';
+    return h('div', { class: 'bt-picker' },
+      h('button', { type: 'button', class: 'btn btn-primary btn-big bt-go bt-resume', onclick: () => ctl.start(t.id) },
+        '▶ 再開', h('small', { class: 'num' }, fmtClock(t.pausedSec))),
+      h('div', { class: 'bt-picker-hint muted' }, `${fmtClock(t.pausedSec)} 経過したところから続ける　${target}`),
+      h('div', { class: 'bt-chips' },
+        h('button', { type: 'button', class: 'bt-chip bt-reset', onclick: () => ctl.resetPaused(t.id) }, '最初からやり直す')),
     );
   }
 
@@ -95,6 +108,7 @@ export function renderBattle(el, ctx, ctl) {
       },
         badge,
         h('span', { class: 'bt-enemy-name' }, t.title),
+        isPaused(t) ? h('span', { class: 'bt-tag bt-tag-paused' }, '⏸ 中断中') : null,
         t.plannedStart ? h('span', { class: 'bt-tag' }, `🕒 ${t.plannedStart}`) : null,
         h('span', { class: 'bt-tag' }, `${t.estimateMin || config.DEFAULT_ESTIMATE[t.weight]}分`)),
       open ? picker(t, s) : null,
@@ -147,7 +161,9 @@ export function renderBattle(el, ctx, ctl) {
       refs.jab,
       h('div', { class: 'bt-actions' },
         h('button', { type: 'button', class: 'btn btn-primary btn-big bt-defeat', onclick: () => ctl.defeat() }, rec ? '回復完了' : '撃破'),
-        h('button', { type: 'button', class: 'bt-retreat', onclick: () => ctl.retreat() }, 'いったん撤退（減点なし）')),
+        h('button', { type: 'button', class: 'btn bt-pause', onclick: () => ctl.pause() },
+          '⏸ 中断', h('small', {}, '続きから再開できる')),
+        h('button', { type: 'button', class: 'bt-retreat', onclick: () => ctl.retreat() }, 'いったん撤退（記録を消して戻す）')),
     );
     root.append(refs.fight);
     tick();

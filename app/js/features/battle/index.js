@@ -6,7 +6,7 @@
 // ほかの画面から出撃させたいときは  location.hash = '#/battle?task=<taskId>'
 // （その敵の目標タイム選択が開いた状態で表示される）
 import {
-  activeTask, startBattle, defeat, retreat, extendTarget, battleClock, fmtClock, levelProgress,
+  activeTask, startBattle, defeat, retreat, pauseBattle, resetPaused, extendTarget, battleClock, fmtClock, levelProgress,
 } from './logic.js';
 import { renderBattle } from './ui.js';
 import { createWakeLock } from './wakelock.js';
@@ -48,7 +48,7 @@ export function init(ctx) {
       if (res.comboBefore > 0 && res.comboAfter === 0) bus.emit('combo:changed', { count: 0 });
       ui.sound('start');
       ui.vibrate(20);
-      bus.emit('task:started', { task: res.task, targetMinutes: res.task.targetMin });
+      bus.emit('task:started', { task: res.task, targetMinutes: res.task.targetMin, resumed: res.resumed });
       if (router.current() !== 'battle' || location.hash.includes('?')) router.go('battle');
       return true;
     },
@@ -74,6 +74,23 @@ export function init(ctx) {
       store.update((d) => { task = retreat(d, t.id); });
       ui.toast('撤退しました。またいつでも出撃できる');
       bus.emit('task:retreated', { task });
+    },
+
+    // 中断：経過時間を残して出撃リストへ戻る（突発の用事・休憩など）。START で続きから
+    pause() {
+      const t = activeTask(store.get());
+      if (!t) return;
+      let task;
+      const now = time.now();
+      store.update((d) => { task = pauseBattle(d, t.id, { now }); });
+      ui.vibrate(15);
+      ui.toast('中断しました。出撃リストからいつでも再開できる');
+      bus.emit('task:paused', { task, pausedAt: task.pausedAt, elapsedSec: task.pausedSec });
+    },
+
+    resetPaused(taskId) {
+      store.update((d) => { resetPaused(d, taskId); });
+      ui.toast('最初からやり直せるようにしました');
     },
 
     extend(add) {

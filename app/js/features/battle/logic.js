@@ -5,6 +5,18 @@
 const MIN = 60000;
 const iso = (d) => new Date(d).toISOString();
 
+// 戦った合計時間（秒）。中断前の分（pausedSec）＋今回 START してからの分
+export function elapsedSecOf(task, now) {
+  const before = task.pausedSec || 0;
+  if (task.status !== 'active' && task.status !== 'done') return before;
+  if (!task.startedAt) return before;
+  const end = task.status === 'done' && task.doneAt ? new Date(task.doneAt) : new Date(now);
+  return before + Math.max(0, (end - new Date(task.startedAt)) / 1000);
+}
+
+// 中断中か（未着手に戻っているが、途中までの経過がある）
+export const isPaused = (task) => task.status === 'todo' && (task.pausedSec || 0) > 0;
+
 // 戦闘中のタスク（status:'active'）。なければ null
 export function activeTask(state) {
   return Object.values(state.tasks || {}).find((t) => t.status === 'active') || null;
@@ -43,7 +55,7 @@ export function prevActualMin(state, task) {
     if (!best || new Date(t.doneAt) > new Date(best.doneAt)) best = t;
   }
   if (!best) return null;
-  return Math.max(1, Math.ceil((new Date(best.doneAt) - new Date(best.startedAt)) / MIN));
+  return Math.max(1, Math.ceil(elapsedSecOf(best) / 60));
 }
 
 // 目標タイムの候補。recommended は「前回の実績」→「見積り」の順で選ぶ
@@ -69,19 +81,43 @@ export function startBattle(draft, taskId, { now, config, targetMin }) {
   if (other && other.id !== taskId) throw new Error('ほかの敵と戦闘中です');
   const comboBefore = draft.player.combo || 0;
   if (!comboAlive(draft, now, config)) draft.player.combo = 0;
+  const resumed = isPaused(t);
   t.status = 'active';
   t.startedAt = iso(now);
-  t.targetMin = Math.max(1, Math.round(targetMin || config.DEFAULT_ESTIMATE[t.weight] || 15));
+  delete t.pausedAt;
+  // 再開のときは、目標タイムの指定がなければ前の目標をそのまま使う
+  if (!(resumed && !targetMin && t.targetMin)) {
+    t.targetMin = Math.max(1, Math.round(targetMin || config.DEFAULT_ESTIMATE[t.weight] || 15));
+  }
   t.planned = !!(t.planned || t.plannedStart); // 1日マップに置いてから着手したら計画ボーナス
-  return { task: { ...t }, comboBefore, comboAfter: draft.player.combo };
+  return { task: { ...t }, comboBefore, comboAfter: draft.player.combo, resumed };
 }
 
 // 戦闘中に目標タイムを延ばす（ジャブの後など）。経過時間 + add 分にする
 export function extendTarget(draft, taskId, { now, add }) {
   const t = draft.tasks[taskId];
   if (!t || t.status !== 'active') return null;
-  const elapsed = Math.ceil((new Date(now) - new Date(t.startedAt)) / MIN);
+  const elapsed = Math.ceil(elapsedSecOf(t, now) / 60);
   t.targetMin = Math.max(t.targetMin, elapsed) + add;
+  return { ...t };
+}
+
+// 中断（減点なし）。経過時間と目標タイムを残して未着手に戻す。START で続きから再開できる
+export function pauseBattle(draft, taskId, { now }) {
+  const t = draft.tasks[taskId];
+  if (!t || t.status !== 'active') return null;
+  t.pausedSec = Math.round(elapsedSecOf(t, now));
+  t.pausedAt = iso(now);
+  t.status = 'todo';
+  delete t.startedAt;
+  return { ...t };
+}
+
+// 中断していたクエストを、最初からやり直す（経過を捨てる）
+export function resetPaused(draft, taskId) {
+  const t = draft.tasks[taskId];
+  if (!t || t.status !== 'todo') return null;
+  delete t.pausedSec; delete t.pausedAt; delete t.targetMin;
   return { ...t };
 }
 
@@ -90,7 +126,7 @@ export function retreat(draft, taskId) {
   const t = draft.tasks[taskId];
   if (!t || t.status !== 'active') return null;
   t.status = 'todo';
-  delete t.startedAt; delete t.targetMin;
+  delete t.startedAt; delete t.targetMin; delete t.pausedSec; delete t.pausedAt;
   return { ...t };
 }
 
@@ -130,7 +166,7 @@ export function defeat(draft, taskId, { now, config }) {
   const t = draft.tasks[taskId];
   if (!t) throw new Error('タスクが見つかりません');
   if (t.status !== 'active') throw new Error('戦闘中ではありません');
-  const elapsedMin = (new Date(now) - new Date(t.startedAt)) / MIN;
+  const elapsedMin = elapsedSecOf(t, now) / 60;
   const inTime = elapsedMin <= t.targetMin;
   const combo = (draft.player.combo || 0) + 1;
   const xp = calcXp(t.weight, inTime, combo, config);
@@ -147,7 +183,7 @@ export function defeat(draft, taskId, { now, config }) {
 
 // 戦闘の時計。表示と演出の判断に使う
 export function battleClock(task, now, config) {
-  const elapsedSec = Math.max(0, (new Date(now) - new Date(task.startedAt)) / 1000);
+  const elapsedSec = elapsedSecOf(task, now);
   const targetSec = (task.targetMin || 1) * 60;
   const remainSec = targetSec - elapsedSec;
   return {
@@ -171,6 +207,7 @@ export function enemiesOf(state, date) {
   return Object.values(state.tasks || {})
     .filter((t) => t.date === date && t.status === 'todo')
     .sort((a, b) => {
+      if (isPaused(a) !== isPaused(b)) return isPaused(a) ? -1 : 1;   // 中断中のクエストを先頭に
       const pa = a.plannedStart || '99:99', pb = b.plannedStart || '99:99';
       if (pa !== pb) return pa < pb ? -1 : 1;
       if (a.kind !== b.kind) return a.kind === 'recovery' ? 1 : -1;

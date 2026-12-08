@@ -84,6 +84,7 @@ export function reactionFor(type, p = {}, ctx = {}) {
           ? { mood: 'sleep', base: 'sleep', scene: 'sleep' }
           : { mood: 'normal', base: 'normal', scene: 'rest' };
       }
+      if (p.resumed) return { mood: 'ready', base: 'ready', scene: 'resume' };
       const jab = p.targetMinutes === jabMin;
       return { mood: 'ready', base: 'ready', scene: jab ? 'jab' : 'start' };
     }
@@ -95,6 +96,8 @@ export function reactionFor(type, p = {}, ctx = {}) {
       if ((p.combo || 0) >= 2) return { mood: 'joy', base: 'normal', scene: 'combo', vars: { n: p.combo }, combo: true };
       return { mood: 'joy', base: 'normal', scene: p.inTime ? 'defeatInTime' : 'defeat' };
     }
+    case 'task:paused':
+      return { mood: 'normal', base: 'normal', scene: 'pause' };
     case 'task:retreated':
       return { mood: 'normal', base: 'normal', scene: 'retreat' };
     case 'level:up':
@@ -124,7 +127,7 @@ export function reactionFor(type, p = {}, ctx = {}) {
 
 // 購読するイベント（architecture.md のイベント表で dot が購読先のもの）
 export const EVENTS = [
-  'app:ready', 'task:created', 'task:started', 'task:overtime', 'task:defeated', 'task:retreated',
+  'app:ready', 'task:created', 'task:started', 'task:overtime', 'task:defeated', 'task:paused', 'task:retreated',
   'combo:changed', 'xp:gained', 'level:up', 'hp:changed', 'day:closed',
   'week:progress', 'mountain:camp', 'mountain:summit', 'dot:say',
 ];

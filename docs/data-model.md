@@ -38,7 +38,9 @@
   plannedStart?: '19:00',            // 1日マップ上の開始予定
   estimateMin?: 15,                  // 見積り（分）
   targetMin?: 15,                    // START時に選んだ目標タイム（分）
-  startedAt?: ISO文字列,
+  startedAt?: ISO文字列,             // 最後に START（再開）した時刻
+  pausedSec?: 754,                   // 中断前までに戦った秒数（中断中・再開後も保持。撃破時の経過＝pausedSec＋startedAt〜doneAt）
+  pausedAt?: ISO文字列,              // 中断した時刻（中断中のみ）
   doneAt?: ISO文字列,
   inTime?: true,                     // 目標タイム内に撃破したか
   templateId?: 'tpl_xxxx',

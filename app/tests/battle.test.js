@@ -171,3 +171,69 @@ test('F02: 時計の表示', () => {
   assert.equal(fmtClock(-30), '0:30');
   assert.equal(fmtClock(3725), '1:02:05');
 });
+
+// ---------- 中断・再開 ----------
+import { pauseBattle, resetPaused, isPaused, elapsedSecOf } from '../js/features/battle/logic.js';
+
+test('F02: 中断すると経過時間を残して未着手に戻る（戦闘中ではなくなる）', () => {
+  const s = stateWith(mkTask('a'));
+  startBattle(s, 'a', { now: at(9), config, targetMin: 25 });
+  const t = pauseBattle(s, 'a', { now: at(9, 10) });
+  assert.equal(t.status, 'todo');
+  assert.equal(t.pausedSec, 600);
+  assert.equal(t.targetMin, 25);
+  assert.ok(isPaused(s.tasks.a));
+  assert.equal(activeTask(s), null);
+});
+
+test('F02: 再開すると前の目標タイムのまま続きから時計が進む', () => {
+  const s = stateWith(mkTask('a'));
+  startBattle(s, 'a', { now: at(9), config, targetMin: 25 });
+  pauseBattle(s, 'a', { now: at(9, 10) });
+  const res = startBattle(s, 'a', { now: at(13), config });
+  assert.ok(res.resumed);
+  assert.equal(s.tasks.a.targetMin, 25);
+  const c = battleClock(s.tasks.a, at(13, 5), config);
+  assert.equal(c.elapsedSec, 900);
+  assert.equal(c.remainSec, 600);
+});
+
+test('F02: 中断をはさんでも、戦った時間の合計で時間内を判定する', () => {
+  const s = stateWith(mkTask('a'));
+  startBattle(s, 'a', { now: at(9), config, targetMin: 25 });
+  pauseBattle(s, 'a', { now: at(9, 10) });
+  startBattle(s, 'a', { now: at(15), config });
+  const r = defeat(s, 'a', { now: at(15, 10), config });
+  assert.ok(r.inTime);
+  assert.equal(Math.round(r.elapsedMin), 20);
+  assert.equal(Math.round(elapsedSecOf(s.tasks.a)), 1200);
+  assert.equal(prevActualMin(s, mkTask('b', { title: 'a' })), 20);
+});
+
+test('F02: 中断中に別の敵（回復など）に出撃できる', () => {
+  const s = stateWith(mkTask('a'), mkTask('r', { kind: 'recovery', recoveryKind: 'rest' }));
+  startBattle(s, 'a', { now: at(9), config, targetMin: 25 });
+  pauseBattle(s, 'a', { now: at(9, 5) });
+  startBattle(s, 'r', { now: at(9, 6), config, targetMin: 15 });
+  assert.equal(activeTask(s).id, 'r');
+});
+
+test('F02: 中断中のクエストは出撃リストの先頭', () => {
+  const s = stateWith(mkTask('a', { plannedStart: '08:00' }), mkTask('b'));
+  startBattle(s, 'b', { now: at(9), config, targetMin: 25 });
+  pauseBattle(s, 'b', { now: at(9, 5) });
+  assert.equal(enemiesOf(s, DATE)[0].id, 'b');
+});
+
+test('F02: 最初からやり直す・撤退で中断の経過は消える', () => {
+  const s = stateWith(mkTask('a'), mkTask('b'));
+  startBattle(s, 'a', { now: at(9), config, targetMin: 25 });
+  pauseBattle(s, 'a', { now: at(9, 5) });
+  resetPaused(s, 'a');
+  assert.ok(!isPaused(s.tasks.a));
+  startBattle(s, 'b', { now: at(10), config, targetMin: 25 });
+  pauseBattle(s, 'b', { now: at(10, 5) });
+  startBattle(s, 'b', { now: at(11), config });
+  retreat(s, 'b');
+  assert.equal(s.tasks.b.pausedSec, undefined);
+});

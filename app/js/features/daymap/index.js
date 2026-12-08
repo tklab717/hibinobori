@@ -38,6 +38,11 @@ export function init(ctx) {
     if (!task) return;
     store.update((d) => { logEnd(d, task, task.doneAt || time.now().toISOString()); });
   });
+  // 中断：そこまでの実績は残して区切る（再開すると task:started で新しい区間が始まる）
+  bus.on('task:paused', ({ task, pausedAt }) => {
+    if (!task) return;
+    store.update((d) => { logEnd(d, task, pausedAt || time.now().toISOString()); });
+  });
   bus.on('task:retreated', ({ task }) => {
     if (!task) return;
     store.update((d) => { logCancel(d, task.id); });
