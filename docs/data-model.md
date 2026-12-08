@@ -21,8 +21,12 @@
 ## Player
 ```js
 { xp: 0, level: 1, hp: 100, hpMax: 100, combo: 0,
-  streak: 0, lastActiveDate: null, restTickets: 1, restTicketWeek: null }
+  streak: 0, lastActiveDate: null, restTickets: 1, restTicketWeek: null,
+  hpDate: null,        // F04：朝の判定をしたHPの日付（'YYYY-MM-DD'。config.HP_DAY_START_H 時で切り替え）
+  sleepStartAt: null,  // F04：「寝る」を押した時刻（ISO。寝ている間だけ）
+  lastSleep: null }    // F04：昨夜の睡眠 { start, end, hours, source: 'record'|'plan' }（plan＝1日マップの睡眠ブロックから見積り）
 ```
+- `hpMax` はその日の上限。睡眠が `config.SLEEP_GOAL_H` 未満の翌日は `HP_MAX - HP_MAX_PENALTY`（減点ではなく上限の調整）
 
 ## Task
 ```js

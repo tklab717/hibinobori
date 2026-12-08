@@ -1,0 +1,48 @@
+/* F04 HPゲージとHPシート。色・余白は tokens.css の変数だけを使う */
+
+/* ---------- ヘッダーのゲージ ---------- */
+.hp-gauge { display: flex; align-items: center; gap: var(--sp-1); padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-2); border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); color: var(--text-2); font-size: var(--fs-xs); font-family: var(--font); cursor: pointer; }
+.hp-gauge-ic { font-weight: 800; letter-spacing: .05em; color: var(--ok); }
+.hp-gauge b { color: var(--text); font-size: var(--fs-s); min-width: 2ch; text-align: right; font-family: var(--font-num); }
+.hp-gauge-bar { width: 34px; height: 4px; border-radius: var(--r-pill); background: var(--bg-2); overflow: hidden; }
+.hp-gauge-bar i { display: block; height: 100%; background: var(--ok); transition: width .4s ease-out; }
+.hp-gauge.mid .hp-gauge-ic { color: var(--gold); }
+.hp-gauge.mid .hp-gauge-bar i { background: var(--gold); }
+.hp-gauge.low .hp-gauge-ic, .hp-gauge.empty .hp-gauge-ic { color: var(--warn); }
+.hp-gauge.low .hp-gauge-bar i { background: var(--warn); }
+.hp-gauge.low, .hp-gauge.empty { border-color: var(--warn); animation: hp-pulse 2.4s ease-in-out infinite; }
+.hp-gauge.sleeping { border-color: var(--neon-violet); }
+.hp-gauge.sleeping .hp-gauge-ic { font-size: var(--fs-s); }
+.hp-gauge.bump { animation: hp-bump .5s ease-out; }
+
+/* ---------- HPシート ---------- */
+.hp-sheet-wrap { position: fixed; inset: 0; z-index: 35; display: flex; align-items: flex-end; justify-content: center; animation: hp-fade .18s ease-out; }
+.hp-sheet-wrap.out { opacity: 0; transition: opacity .2s; }
+.hp-back { position: absolute; inset: 0; background: rgba(5, 8, 20, .6); }
+.hp-sheet { position: relative; width: 100%; max-width: var(--max-w); background: var(--bg-2); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r-l) var(--r-l) 0 0; padding: var(--sp-3) var(--sp-5) calc(var(--sp-5) + var(--safe-bottom)); box-shadow: var(--shadow); animation: hp-up .22s ease-out; display: flex; flex-direction: column; gap: var(--sp-3); max-height: 88vh; overflow-y: auto; }
+.hp-grip { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--line); align-self: center; }
+.hp-title { font-size: var(--fs-s); color: var(--text-2); letter-spacing: .2em; text-align: center; }
+.hp-big { text-align: center; font-family: var(--font-num); color: var(--text-2); font-size: var(--fs-l); }
+.hp-big b { font-size: var(--fs-huge); color: var(--ok); line-height: 1; text-shadow: 0 0 18px rgba(43, 212, 125, .35); }
+.hp-big.mid b { color: var(--gold); text-shadow: none; }
+.hp-big.low b, .hp-big.empty b { color: var(--warn); text-shadow: none; }
+.hp-bar { position: relative; height: 10px; border-radius: var(--r-pill); background: var(--surface); overflow: hidden; }
+.hp-bar i { display: block; height: 100%; background: var(--ok); box-shadow: 0 0 10px rgba(43, 212, 125, .5); transition: width .4s ease-out; }
+.hp-bar.mid i { background: var(--gold); box-shadow: none; }
+.hp-bar.low i { background: var(--warn); box-shadow: none; }
+.hp-bar s { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(135deg, var(--line) 0 4px, transparent 4px 8px); }
+.hp-note { margin: 0; text-align: center; font-size: var(--fs-s); color: var(--text-2); line-height: 1.6; }
+.hp-sleep { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
+.hp-sleep-now { text-align: center; color: var(--text); font-size: var(--fs-m); }
+.hp-sleep-now span { color: var(--text-2); font-size: var(--fs-s); }
+.hp-sleep-btn { border: 1px solid var(--neon-violet); color: var(--text); }
+.hp-hint { text-align: center; font-size: var(--fs-xs); color: var(--text-3); }
+.hp-link { align-self: center; background: none; border: 0; color: var(--text-3); font-size: var(--fs-xs); text-decoration: underline; padding: var(--sp-2); }
+.hp-rules { list-style: none; margin: 0; padding: var(--sp-3); border-radius: var(--r-m); background: var(--surface); display: grid; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--text-2); }
+.hp-rules b { color: var(--text); font-family: var(--font-num); }
+.hp-close { align-self: center; background: none; border: 0; color: var(--text-2); font-size: var(--fs-s); padding: var(--sp-2) var(--sp-4); }
+
+@keyframes hp-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hp-pulse { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 10px rgba(255, 179, 71, .45); } }
+@keyframes hp-bump { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
