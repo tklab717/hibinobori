@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>ヒビノボリ 開発スケジュール</title>
+<style>
+:root{--ink:#1c2433;--red:#e25141;--blue:#3a6ea8;--amber:#c08a2d;--bg:#f4f6fa;--line:#dde3ec;--sub:#5b6577}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink)}
+body{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-size:15px;line-height:1.95;overflow:hidden}
+.deck{height:100dvh;position:relative}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;transform:translateX(16px)}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.inner{max-width:560px;margin:0 auto}
+.pg{font-size:12px;color:var(--sub);letter-spacing:.1em}
+h1,h2,h3{font-family:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;line-height:1.5}
+h1{font-size:30px;margin:8px 0 6px}
+h2{font-size:22px;margin:4px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+h3{font-size:17px;margin:4px 0}
+p{margin:8px 0}
+em{font-style:normal;background:linear-gradient(transparent 60%,rgba(226,81,65,.22) 60%);font-weight:700}
+.lead{color:var(--sub)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.card.accent{border-left:5px solid var(--red)}
+.card.note{border-left:5px solid var(--amber);background:#fffaf0;font-size:14px}
+.keypoint{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.mark{flex:0 0 34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:10px 12px 10px 48px;background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
+.summary{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px;margin:10px 0}
+.summary th,.summary td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.summary th{background:#eef2f8;font-weight:700}
+.summary td.hi{color:var(--red);font-weight:700}
+.summary td.lo{color:var(--sub)}
+.toc{list-style:none}
+.toc li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.toc b{color:var(--red);margin-right:8px}
+.svgwrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0}
+.svgwrap svg{width:100%;height:auto;display:block}
+.cap{font-size:12px;color:var(--sub);text-align:center;margin-top:4px}
+.phone{margin:10px auto;width:220px;border-radius:26px;background:#0d1220;padding:16px 14px;color:#e8ecf5;font-size:12px;line-height:1.6;box-shadow:0 8px 24px rgba(28,36,51,.25)}
+.phone .t{color:#7fd4ff;font-size:10px;letter-spacing:.15em}
+.phone .q{border:1px solid #2a3554;border-radius:10px;padding:8px;margin:6px 0;display:flex;justify-content:space-between}
+.phone .q.done{opacity:.4;text-decoration:line-through}
+.phone .hp{height:6px;border-radius:3px;background:#2a3554;margin-top:4px;overflow:hidden}
+.phone .hp i{display:block;height:100%;width:62%;background:linear-gradient(90deg,#ff4f7a,#ffb347)}
+.phone .btn{margin-top:10px;text-align:center;padding:10px;border-radius:12px;background:linear-gradient(90deg,#00c2ff,#7a5cff);font-weight:700;letter-spacing:.2em}
+.phone .combo{color:#ffb347;font-weight:700}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:0 4px 16px rgba(28,36,51,.12);z-index:10}
+nav button{white-space:nowrap;flex:0 0 auto;border:0;background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+nav button:disabled{opacity:.3}
+.dots{display:flex;gap:4px}
+.dots span{width:6px;height:6px;border-radius:50%;background:#c3cad6}
+.dots span.on{background:var(--red);width:14px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="deck">
+<!-- SLIDES -->
+<section class="slide"><div class="inner">
+<div class="pg">DEV SCHEDULE</div>
+<h1>ヒビノボリ<br>開発スケジュール</h1>
+<p class="lead">9つの機能を<em>5ステップ・約2週間</em>で作り、1日通して使える版を目指す</p>
+<div class="card"><ul class="toc">
+<li><b>01</b>全体像：5ステップと2つの節目</li>
+<li><b>02</b>どれを並行できるか（依存関係）</li>
+<li><b>03</b>日程表（12/9〜12/19）</li>
+<li><b>04</b>各ステップで何ができるか</li>
+<li><b>05</b>1セッションの進め方</li>
+<li><b>06</b>つまずきやすい点と対策</li>
+<li><b>07</b>その先（Phase 2）とまとめ</li>
+</ul></div>
+<div class="card note">日程は「平日夜と週末に1日1〜2セッション」と仮定した目安です。進み具合に合わせて STATUS.md で調整します。</div>
+</div></section>
+
+<section class="slide"><div class="inner">
+<div class="pg">01 / 全体像</div>
+<h2>5ステップと2つの節目</h2>
+<ol class="steps">
+<li><b>STEP1 土台の上に「クエスト登録」</b>：ほぼ全機能が使うデータの入口</li>
+<li><b>STEP2 心臓部を並行で</b>：バトル・1日マップ・ドット</li>
+<li><b>STEP3 継続の仕組みを並行で</b>：HP・週の山・リザルト</li>
+<li><b>STEP4 教養の層</b>：見どころカード・地図、山データの検証</li>
+<li><b>STEP5 公開</b>：iPhoneのホーム画面で使える形に</li>
+</ol>
+<div class="card accent"><b>節目①（12/12）試せる版</b>：登録→START→撃破まで触れる<br><b>節目②（12/19）1日通して使える版</b>：朝の登録から夜のリザルト、週の山まで</div>
+<div class="card note">STEP0（土台・ルール・仕様書・テスト）は完了済み。</div>
+</div></section>
+
+<section class="slide"><div class="inner">
+<div class="pg">02 / 依存関係</div>
+<h2>どれを並行できるか</h2>
+<p>矢印の元が終わると、先の機能に着手できます。<em>同じ列は同時に進めてよい</em>機能です。</p>
+<div class="svgwrap"><svg viewBox="0 0 330 250"><defs><marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7z" fill="#8a94a6"/></marker></defs>
+<text x="4" y="12" font-size="10" fill="#5b6577">STEP1</text><text x="74" y="12" font-size="10" fill="#5b6577">STEP2（並行）</text><text x="164" y="12" font-size="10" fill="#5b6577">STEP3（並行）</text><text x="254" y="12" font-size="10" fill="#5b6577">STEP4・5</text>
+<rect x="0" y="100" width="64" height="34" rx="8" fill="#e25141"/><text x="32.0" y="115" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">F01</text><text x="32.0" y="128" font-size="10" fill="#fff" text-anchor="middle">クエスト</text>
+<rect x="78" y="30" width="70" height="34" rx="8" fill="#3a6ea8"/><text x="113.0" y="45" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">F02</text><text x="113.0" y="58" font-size="10" fill="#fff" text-anchor="middle">バトル</text><rect x="78" y="100" width="70" height="34" rx="8" fill="#3a6ea8"/><text x="113.0" y="115" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">F03</text><text x="113.0" y="128" font-size="10" fill="#fff" text-anchor="middle">1日マップ</text><rect x="78" y="190" width="70" height="34" rx="8" fill="#5b6577"/><text x="113.0" y="205" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">F08</text><text x="113.0" y="218" font-size="10" fill="#fff" text-anchor="middle">ドット</text>
+<rect x="166" y="30" width="70" height="34" rx="8" fill="#c08a2d"/><text x="201.0" y="45" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">F04</text><text x="201.0" y="58" font-size="10" fill="#fff" text-anchor="middle">HP・回復</text><rect x="166" y="80" width="70" height="34" rx="8" fill="#c08a2d"/><text x="201.0" y="95" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">F06</text><text x="201.0" y="108" font-size="10" fill="#fff" text-anchor="middle">週の山</text><rect x="166" y="130" width="70" height="34" rx="8" fill="#c08a2d"/><text x="201.0" y="145" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">F05</text><text x="201.0" y="158" font-size="10" fill="#fff" text-anchor="middle">リザルト</text>
+<rect x="254" y="80" width="70" height="34" rx="8" fill="#c08a2d"/><text x="289.0" y="95" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">F07</text><text x="289.0" y="108" font-size="10" fill="#fff" text-anchor="middle">カード・地図</text><rect x="254" y="170" width="70" height="34" rx="8" fill="#e25141"/><text x="289.0" y="185" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">F09</text><text x="289.0" y="198" font-size="10" fill="#fff" text-anchor="middle">公開</text>
+<path d="M64 117 C71.0 117 71.0 47 78 47" stroke="#8a94a6" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M64 117 C71.0 117 71.0 117 78 117" stroke="#8a94a6" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<path d="M148 47 C157.0 47 157.0 47 166 47" stroke="#8a94a6" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M148 47 C157.0 47 157.0 97 166 97" stroke="#8a94a6" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M148 47 C157.0 47 157.0 147 166 147" stroke="#8a94a6" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M148 117 C157.0 117 157.0 147 166 147" stroke="#8a94a6" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<path d="M236 97 C245.0 97 245.0 97 254 97" stroke="#8a94a6" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M236 147 C245.0 147 245.0 187 254 187" stroke="#8a94a6" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M289 114 L289 168" stroke="#8a94a6" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<text x="4" y="242" font-size="10" fill="#5b6577">F08ドットはイベントを聞くだけなので、いつでも並行できる</text>
+</svg><div class="cap">赤＝要（かなめ）／青＝心臓部／金＝継続の仕組み／灰＝いつでも可</div></div>
+<div class="keypoint"><div class="mark">!</div><div><b>F01が最優先</b><br>F02・F03が待っているので、最初の1本は必ずF01。</div></div>
+</div></section>
+
+<section class="slide"><div class="inner">
+<div class="pg">03 / 日程表</div>
+<h2>日程表（目安）</h2>
+<div class="svgwrap"><svg viewBox="0 0 330 300"><text x="91.25" y="11" font-size="10" fill="#1c2433" text-anchor="middle">9</text><text x="91.25" y="22" font-size="10" fill="#5b6577" text-anchor="middle">水</text><text x="113.75" y="11" font-size="10" fill="#1c2433" text-anchor="middle">10</text><text x="113.75" y="22" font-size="10" fill="#5b6577" text-anchor="middle">木</text><text x="136.25" y="11" font-size="10" fill="#1c2433" text-anchor="middle">11</text><text x="136.25" y="22" font-size="10" fill="#5b6577" text-anchor="middle">金</text><rect x="147.5" y="24" width="22.5" height="240" fill="#eef2f8"/><text x="158.75" y="11" font-size="10" fill="#1c2433" text-anchor="middle">12</text><text x="158.75" y="22" font-size="10" fill="#e25141" text-anchor="middle">土</text><rect x="170.0" y="24" width="22.5" height="240" fill="#eef2f8"/><text x="181.25" y="11" font-size="10" fill="#1c2433" text-anchor="middle">13</text><text x="181.25" y="22" font-size="10" fill="#e25141" text-anchor="middle">日</text><text x="203.75" y="11" font-size="10" fill="#1c2433" text-anchor="middle">14</text><text x="203.75" y="22" font-size="10" fill="#5b6577" text-anchor="middle">月</text><text x="226.25" y="11" font-size="10" fill="#1c2433" text-anchor="middle">15</text><text x="226.25" y="22" font-size="10" fill="#5b6577" text-anchor="middle">火</text><text x="248.75" y="11" font-size="10" fill="#1c2433" text-anchor="middle">16</text><text x="248.75" y="22" font-size="10" fill="#5b6577" text-anchor="middle">水</text><text x="271.25" y="11" font-size="10" fill="#1c2433" text-anchor="middle">17</text><text x="271.25" y="22" font-size="10" fill="#5b6577" text-anchor="middle">木</text><text x="293.75" y="11" font-size="10" fill="#1c2433" text-anchor="middle">18</text><text x="293.75" y="22" font-size="10" fill="#5b6577" text-anchor="middle">金</text><rect x="305.0" y="24" width="22.5" height="240" fill="#eef2f8"/><text x="316.25" y="11" font-size="10" fill="#1c2433" text-anchor="middle">19</text><text x="316.25" y="22" font-size="10" fill="#e25141" text-anchor="middle">土</text><text x="2" y="43" font-size="10" fill="#1c2433">F01 クエスト</text><rect x="81.0" y="32" width="20.5" height="16" rx="4" fill="#e25141"/><text x="2" y="68" font-size="10" fill="#1c2433">F02 バトル</text><rect x="103.5" y="57" width="43.0" height="16" rx="4" fill="#3a6ea8"/><text x="2" y="93" font-size="10" fill="#1c2433">F03 1日マップ</text><rect x="103.5" y="82" width="43.0" height="16" rx="4" fill="#3a6ea8"/><text x="2" y="118" font-size="10" fill="#1c2433">F08 ドット</text><rect x="103.5" y="107" width="65.5" height="16" rx="4" fill="#5b6577"/><text x="2" y="143" font-size="10" fill="#1c2433">F04 HP・回復</text><rect x="193.5" y="132" width="20.5" height="16" rx="4" fill="#c08a2d"/><text x="2" y="168" font-size="10" fill="#1c2433">F06 週の山</text><rect x="193.5" y="157" width="43.0" height="16" rx="4" fill="#c08a2d"/><text x="2" y="193" font-size="10" fill="#1c2433">F05 リザルト</text><rect x="216.0" y="182" width="43.0" height="16" rx="4" fill="#c08a2d"/><text x="2" y="218" font-size="10" fill="#1c2433">F07 カード</text><rect x="261.0" y="207" width="20.5" height="16" rx="4" fill="#c08a2d"/><text x="2" y="243" font-size="10" fill="#1c2433">F09 公開</text><rect x="283.5" y="232" width="20.5" height="16" rx="4" fill="#e25141"/><line x1="158.75" y1="26" x2="158.75" y2="250" stroke="#e25141" stroke-dasharray="3 3"/><polygon points="158.75,250 163.75,256 158.75,262 153.75,256" fill="#e25141"/><text x="166.75" y="260" font-size="10" fill="#e25141" font-weight="700" text-anchor="start">① 試せる版</text><line x1="316.25" y1="26" x2="316.25" y2="276" stroke="#e25141" stroke-dasharray="3 3"/><polygon points="316.25,276 321.25,282 316.25,288 311.25,282" fill="#e25141"/><text x="308.25" y="286" font-size="10" fill="#e25141" font-weight="700" text-anchor="end">② 1日通して使える版</text></svg><div class="cap">色帯＝作業日の目安。灰色の列は週末。◆＝節目</div></div>
+<table class="summary">
+<tr><th>期間</th><th>やること</th></tr>
+<tr><td>12/9</td><td>F01 クエスト登録</td></tr>
+<tr><td>12/10〜11</td><td>F02・F03・F08 を並行</td></tr>
+<tr><td class="hi">12/12</td><td class="hi">節目①：試してみて手応えを確認</td></tr>
+<tr><td>12/14〜16</td><td>F04・F06・F05 を並行</td></tr>
+<tr><td>12/17〜18</td><td>F07 カード・地図、F09 公開</td></tr>
+<tr><td class="hi">12/19</td><td class="hi">節目②：1日通して使う</td></tr>
+</table>
+</div></section>
+
+<section class="slide"><div class="inner">
+<div class="pg">04 / 中身</div>
+<h2>各ステップで何ができるか</h2>
+<table class="summary">
+<tr><th>STEP</th><th>機能</th><th>完了するとできること</th></tr>
+<tr><td class="hi">1</td><td>F01</td><td>1件3秒でクエスト登録。定期タスクが自動で入る</td></tr>
+<tr><td class="hi">2</td><td>F02</td><td>目標タイムでSTART、撃破でXP・コンボ</td></tr>
+<tr><td></td><td>F03</td><td>24時間マップに配置、実績が自動で残る</td></tr>
+<tr><td></td><td>F08</td><td>ドットが表情とセリフで反応</td></tr>
+<tr><td class="hi">3</td><td>F04</td><td>HPが減り、休憩・睡眠で回復</td></tr>
+<tr><td></td><td>F06</td><td>週の撃破ポイントで山の標高が上がる</td></tr>
+<tr><td></td><td>F05</td><td>夜のリザルト（意図した時間の割合など）と連続記録</td></tr>
+<tr><td class="hi">4</td><td>F07</td><td>見どころカードとGoogleマップ。山10座のデータ確定</td></tr>
+<tr><td class="hi">5</td><td>F09</td><td>GitHub Pagesで公開、ホーム画面・オフラインで動く</td></tr>
+</table>
+</div></section>
+
+<section class="slide"><div class="inner">
+<div class="pg">05 / 進め方</div>
+<h2>1セッションの進め方</h2>
+<ol class="steps">
+<li><b>開く</b>：hibinobori フォルダで Claude Code / Codex を起動</li>
+<li><b>貼る</b>：docs/session-prompts.md のプロンプトを、機能IDだけ差し替えて貼る</li>
+<li><b>作る</b>：担当セッションは自分の機能フォルダだけを編集（ブランチ feature/Fxx）</li>
+<li><b>確かめる</b>：tests/run.html が全部緑、スマホ幅で表示確認</li>
+<li><b>記録</b>：STATUS.md を「完了」に。受け入れ基準の結果を報告</li>
+<li><b>取り込む</b>：main にマージ（並行時は1本ずつ）</li>
+</ol>
+<div class="card accent">Tomさんの役割は<em>判断と方向づけ</em>。各セッションの報告を見て、マージするかを決めるだけ。</div>
+</div></section>
+
+<section class="slide"><div class="inner">
+<div class="pg">06 / リスク</div>
+<h2>つまずきやすい点と対策</h2>
+<table class="summary">
+<tr><th>起こりがち</th><th>対策</th></tr>
+<tr><td class="lo">並行セッションが同じファイルを触って衝突</td><td class="hi">機能フォルダを分け、共通ファイルは「契約」として変更時に記録。git worktree で作業場所も分ける</td></tr>
+<tr><td class="lo">前の機能が未完成で進められない</td><td class="hi">dev-fixtures.js のサンプルデータで先に進める</td></tr>
+<tr><td class="lo">機能ごとに見た目がばらつく</td><td class="hi">色・余白は tokens.css の変数だけを使う</td></tr>
+<tr><td class="lo">山の標高・座標の誤り</td><td class="hi">F07で公的情報と照合し、出典を記録</td></tr>
+<tr><td class="lo">全部作って使ってみたら合わない</td><td class="hi">節目①で一度触り、STEP3の前に方向を確認</td></tr>
+</table>
+</div></section>
+
+<section class="slide"><div class="inner">
+<div class="pg">07 / まとめ</div>
+<h2>その先とまとめ</h2>
+<p><b>12/20〜：1週間使ってみる</b>。実際の使い心地をもとに改善点を洗い出し、Phase 2 の優先順位を決めます。</p>
+<table class="summary">
+<tr><th>Phase 2 の候補</th></tr>
+<tr><td>世界の山100座以上と山の図鑑</td></tr>
+<tr><td>Google Earthでの登頂演出、ドットの成長パーツ</td></tr>
+<tr><td>タイムアタック、週ボス、統計ダッシュボード</td></tr>
+</table>
+<div class="card"><b>持ち帰る視点</b>
+<div class="keypoint"><div class="mark">1</div><div>最初はF01。そこから2〜3本ずつ並行で進める</div></div>
+<div class="keypoint"><div class="mark">2</div><div>節目①（12/12）で一度触って方向を確かめる</div></div>
+<div class="keypoint"><div class="mark">3</div><div>各セッションはプロンプトを貼るだけ。判断とマージに集中する</div></div>
+</div></div></section>
+<!-- /SLIDES -->
+</div>
+<nav>
+<button id="prev">前へ</button>
+<div class="dots" id="dots"></div>
+<button id="next">次へ</button>
+</nav>
+<script>
+(function(){
+var s=[].slice.call(document.querySelectorAll('.slide')),i=0,d=document.getElementById('dots');
+s.forEach(function(){d.appendChild(document.createElement('span'))});
+var dots=[].slice.call(d.children),p=document.getElementById('prev'),n=document.getElementById('next');
+function go(k){i=Math.max(0,Math.min(s.length-1,k));s.forEach(function(e,j){e.classList.toggle('on',j===i)});dots.forEach(function(e,j){e.classList.toggle('on',j===i)});p.disabled=i===0;n.disabled=i===s.length-1;s[i].scrollTop=0}
+p.onclick=function(){go(i-1)};n.onclick=function(){go(i+1)};
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+var x0=null,y0=null;
+document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(dx<0?i+1:i-1);x0=null},{passive:true});
+go(0);
+})();
+</script>
+</body>
+</html>

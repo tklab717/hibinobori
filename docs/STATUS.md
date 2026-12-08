@@ -2,18 +2,23 @@
 
 各セッションは作業の最初に「進行中」、最後に「完了」へ更新する。
 
-| ID | 機能 | 仕様書 | フォルダ | 依存 | 状態 | メモ |
-|---|---|---|---|---|---|---|
-| F00 | 土台（コア・PWA・テスト） | architecture.md | `js/core/` ほか | なし | ✅ 完了 | 骨組みを用意済み |
-| F01 | クエスト登録 | F01-quest.md | `features/quest/` | F00 | ⬜ 未着手 | |
-| F02 | バトル（START・撃破・制限時間・コンボ・XP） | F02-battle.md | `features/battle/` | F01 | ⬜ 未着手 | |
-| F03 | 1日マップ | F03-daymap.md | `features/daymap/` | F01 | ⬜ 未着手 | |
-| F04 | HPと回復クエスト | F04-hp.md | `features/hp/` | F02 | ⬜ 未着手 | |
-| F05 | 夜のリザルト・連続記録 | F05-result.md | `features/result/` | F02, F03 | ⬜ 未着手 | |
-| F06 | 週の山 | F06-mountain.md | `features/mountain/` | F02 | ⬜ 未着手 | |
-| F07 | 見どころカード・地図リンク | F07-cards.md | `features/cards/` | F06 | ⬜ 未着手 | 山データの検証もここ |
-| F08 | 相棒キャラ「ドット」 | F08-dot.md | `features/dot/` | F00（イベントのみ） | ⬜ 未着手 | いつでも並行可 |
-| F09 | 公開（GitHub Pages）・仕上げ | F09-release.md | 全体 | 全部 | ⬜ 未着手 | |
+| ID | 機能 | 仕様書 | フォルダ | 依存 | 目安 | 状態 | メモ |
+|---|---|---|---|---|---|---|---|
+| F00 | 土台（コア・PWA・テスト） | architecture.md | `js/core/` ほか | なし | 12/8 | ✅ 完了 | 骨組みを用意済み |
+| F01 | クエスト登録 | F01-quest.md | `features/quest/` | F00 | 12/9 | ⬜ 未着手 | |
+| F02 | バトル（START・撃破・制限時間・コンボ・XP） | F02-battle.md | `features/battle/` | F01 | 12/10〜11 | ⬜ 未着手 | |
+| F03 | 1日マップ | F03-daymap.md | `features/daymap/` | F01 | 12/10〜11 | ⬜ 未着手 | |
+| F04 | HPと回復クエスト | F04-hp.md | `features/hp/` | F02 | 12/14 | ⬜ 未着手 | |
+| F05 | 夜のリザルト・連続記録 | F05-result.md | `features/result/` | F02, F03 | 12/15〜16 | ⬜ 未着手 | |
+| F06 | 週の山 | F06-mountain.md | `features/mountain/` | F02 | 12/14〜15 | ⬜ 未着手 | |
+| F07 | 見どころカード・地図リンク | F07-cards.md | `features/cards/` | F06 | 12/17 | ⬜ 未着手 | 山データの検証もここ |
+| F08 | 相棒キャラ「ドット」 | F08-dot.md | `features/dot/` | F00（イベントのみ） | 12/10〜12 | ⬜ 未着手 | いつでも並行可 |
+| F09 | 公開（GitHub Pages）・仕上げ | F09-release.md | 全体 | 全部 | 12/18 | ⬜ 未着手 | |
+
+## 節目
+- **節目① 12/12 試せる版**：登録→START→撃破まで触れる（F01・F02・F03）
+- **節目② 12/19 1日通して使える版**：朝の登録〜夜のリザルト・週の山まで
+- 日程の全体像：`docs/schedule-slides.html`
 
 ## おすすめの進め方
 
