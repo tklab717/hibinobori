@@ -115,3 +115,16 @@
 .qp-tpl summary { font-size: var(--fs-s); color: var(--text-2); cursor: pointer; padding: var(--sp-2) 0; letter-spacing: .08em; }
 .qp-tpl-row { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
 .qp-x { width: 36px; height: 36px; border-radius: var(--r-pill); color: var(--text-3); font-size: var(--fs-l); }
+
+/* F10 修行（時間を積み上げる型） */
+.qp-stk {
+  display: inline-flex; align-items: center; gap: var(--sp-1); height: 40px; padding: 0 var(--sp-3);
+  border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--bg-2); color: var(--text-2); font-size: var(--fs-s); font-weight: 700;
+}
+.qp-stk.on { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 35%, transparent); }
+.qp-auto { font-size: var(--fs-xs); font-weight: 400; color: var(--text-2); margin-left: var(--sp-1); padding-left: var(--sp-2); border-left: 1px solid var(--line); }
+.qp-seg .qp-sm.on { color: var(--gold); }
+.qp-stk-hint { flex-basis: 100%; font-size: var(--fs-xs); }
+.qp-erow .qp-stk-hint { flex-basis: auto; }
+.qp-badge.stk { color: var(--gold); font-size: var(--fs-m); }
+.qp-tag.stk { color: var(--gold); }

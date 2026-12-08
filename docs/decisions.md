@@ -4,6 +4,7 @@
 
 | 日付 | 機能 | 変更内容 | 理由 |
 |---|---|---|---|
+| 2026-12-08 | F10 | Task に任意項目 mode（'sprint'/'stack'）・stackedMin・weightPlanned、Template に mode、settings に stackKeepAwake（未定義＝OFF）、config に STACK_* と stackWeight、task:defeated に mode・stackedMin を追加。既存の形は変えない。詳細は下の「F10 修行クエスト」 | 「1時間勉強する」のような時間を積むクエストで、早く押すほど得になる仕組みを逆にするため |
 | 2026-12-08 | F04 | Player に hpDate・sleepStartAt・lastSleep、config に HP_DAY_START_H・NAP_MAX_H を追加。詳細は下の「F04 HPと回復クエスト」 | 朝の判定を1日1回にし、夜ふかし・仮眠で誤判定しないため |
 | 2026-12-08 | F06 | 週ポイントは「その週（doneAt の ISO 週）に撃破したタスク」から毎回計算し直し、weeks[週] に結果を書く（task:defeated の points は合計に使わない）。回復クエストは task:defeated でも recovery:done でも同じ計算に入るので二重にならない | イベントの取りこぼし・二重受信・リロードがあっても週の山がずれないようにするため。F04 未完成でも回復ptが入る |
 | 2026-12-08 | F06 | `mountain:camp` の campIndex は 0 始まり（0〜3＝キャンプ1〜4）。100%到達は `mountain:camp` を出さず `mountain:summit` だけ（F07 のカード camp:5＝山頂は summit で開く） | ドット（F08）の既存実装に合わせ、山頂で2回しゃべらないようにするため |
@@ -90,3 +91,15 @@
 - カードの形に `tag`（地形・歴史・植物・名所・気象・山頂などの見出し）を追加：`{ camp, tag, title, body }`。既存の項目は変えていない（data-model.md に追記）
 - 入手したカードは保存しない。週の記録と登頂記録から計算する（store の形は変えない）
 - 画面 `#/zukan`（図鑑）を追加。イベントの追加・変更はなし
+
+## 2026-12-08 F10 修行クエスト（時間を積み上げる型）
+- `task.mode === 'stack'` が修行型。未定義・'sprint' は今までどおりの討伐（データの移行は不要）
+- 積み上げ目標は `estimateMin` に持つ（1日マップのブロックがそのまま目標の長さになる。翌日送り・やり直しで targetMin が消えても目標が残る）。START時に `targetMin` へ写す
+- 重さ：登録時は目標から、修行完了時は実際に積んだ時間から `config.stackWeight` で決めて `weight` を上書き（元の値は `weightPlanned`）。HP（F04）・週の山（F06）は `task.weight` を見るだけなので無改修
+- おかわり（目標を超えて積んだぶん）は目標の +`STACK_OVERFLOW_CAP`（50%）まで重さの判定に数える（短い目標で長く積んで L を取り続けるのを防ぐ）
+- `inTime` は「目標まで積めたか」。届けば XP×`IN_TIME_MULT`。届かなくても減点なし（積んだぶんの重さのXP・ポイント）
+- 提案：タイトルに 30分以上の時間表記（`1時間`・`90分`・`1.5h`・`1時間半`）があれば修行型＋いちばん近い目標、または `STACK_KEYWORDS` を含めば目標 `STACK_KEYWORD_DEFAULT_MIN`（30分）。入力欄の下に「自動提案」として出し、ワンタップで外せる
+- 修行中は画面スリープ防止を既定OFF（時刻から計算するので画面を消しても正しく続く）。修行画面のスイッチで `settings.stackKeepAwake` をONにできる
+- 節目（15分ごと）・目標到達はドットのセリフ（dot:say）と効果音で知らせる。新しいイベントは足していない。リロード直後は済んだ節目を出し直さない
+- 回復クエストは修行型にしない（kind:'recovery' のときは mode を外す）
+- ドット（F08）に修行用の場面 stackStart・stackGoal・stackDone を追加（task:started の task.mode と task:defeated の mode を見る）。討伐の「時間内に撃破！XP2倍！」が修行で出ないようにするため

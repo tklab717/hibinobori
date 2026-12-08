@@ -14,7 +14,7 @@
 | F07 | 見どころカード・地図リンク | F07-cards.md | `features/cards/` | F06 | 12/17 | ✅ 完了 | 10座の標高・位置を国土地理院で確認し `verified: true`、カード各5枚（出典は `docs/mountain-sources.md`）。キャンプ到着・登頂でカードのチップ→タップで読む（「地図で見る」でGoogleマップ）。画面 `#/zukan`（山の図鑑。入手カードは週の記録と登頂記録から計算し、保存データは増やしていない）。下のタブが6つになったので、F09でF01の仮タブ「クエスト」を外すと5つに戻る。sw.js の ASSETS に cards の logic.js/ui.js/cards.css 追加はF09で。山の画面から図鑑への導線はF06側で足すとよい |
 | F08 | 相棒キャラ「ドット」 | F08-dot.md | `features/dot/` | F00（イベントのみ） | 12/10〜12 | ✅ 完了 | 右下に常駐（バトル画面では右上）。表情8種＋セリフ集 `lines.js`。他機能からは `dot:say {text, mood?, ms?}`（mood: normal/ready/joy/tense/sweat/sleep/guide/tired）。セリフは待ち行列で重ならない。設定 `settings.dotLines` のON/OFF画面はF09で。sw.js の ASSETS に dot の logic.js/lines.js/ui.js/dot.css 追加はF09で。成長パーツはPhase 2 |
 | F09 | 公開（GitHub Pages）・仕上げ | F09-release.md | 全体 | 全部 | 12/18 | ⬜ 未着手 | |
-| F10 | 修行クエスト（時間を積み上げる型） | F10-stack.md | `features/quest/`・`features/battle/` | F01, F02 | — | ⬜ 未着手 | 「1時間勉強する」のような時間を積むクエスト用。方針確定済み（12/8） |
+| F10 | 修行クエスト（時間を積み上げる型） | F10-stack.md | `features/quest/`・`features/battle/` | F01, F02 | — | ✅ 完了 | 登録欄の「⏳ 修行」＋目標30/60/90/120分。タイトル（`1時間`・`90分`・勉強/練習など）から自動提案（「自動提案 ✕」で外せる）。修行画面は積んだ時間／目標と下から満ちるゲージ、15分ごとの節目、目標到達の演出、おかわり（+50%まで）。重さは積んだ時間で決め直す（`task.weight` を上書き・元は `weightPlanned`）ので F04・F06 は無改修。ドットに修行用のセリフ（F08 の lines/logic に3場面追加）。画面スリープ防止は修行では既定OFF（画面のスイッチで `settings.stackKeepAwake`）。新しいファイルは tests/stack.test.js だけ（sw.js の変更なし。CACHE_VERSION の更新はF09で） |
 
 ## 節目
 - **節目① 12/12 試せる版**：登録→START→撃破まで触れる（F01・F02・F03）

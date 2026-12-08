@@ -3,10 +3,21 @@
 import {
   activeTask, battleClock, fmtClock, suggestTargets, isJab, enemiesOf, nextEnemy,
   currentCombo, levelProgress, lastDefeatAt, isPaused,
+  isStack, stackClock, suggestStackTargets,
 } from './logic.js';
 
 const WEIGHT_LABEL = { S: 'S', M: 'M', L: 'L' };
 const RECOVERY_ICON = { rest: '☕', sleep: '🌙', meal: '🍙' };
+
+// 修行のゲージ（縦長の柱。下から満ちる。節目ごとに目盛り）
+function stackGauge(h, task, config) {
+  const steps = Math.max(1, Math.round(task.targetMin / config.STACK_MILESTONE_MIN));
+  const ticks = Array.from({ length: steps - 1 }, (_, i) => h('span', { class: 'bt-stk-tick', style: `bottom:${(((i + 1) / steps) * 100).toFixed(2)}%` }));
+  const fill = h('i', { class: 'bt-stk-fill' });
+  const over = h('i', { class: 'bt-stk-over' });
+  const el = h('div', { class: 'bt-stk-gauge', role: 'progressbar', 'aria-label': '積んだ時間' }, fill, over, ticks, h('span', { class: 'bt-stk-goal' }, 'GOAL'));
+  return { el, fill, over };
+}
 
 // 敵（ネオンの結晶）。HPが減るとヒビが入る
 function enemySvg(h) {
@@ -70,6 +81,7 @@ export function renderBattle(el, ctx, ctl) {
   // ---------- 目標タイムの選択（チップを押したら即START） ----------
   function picker(t, s) {
     if (isPaused(t)) return resumePanel(t);
+    if (isStack(t)) return stackPicker(t);
     const sg = suggestTargets(s, t, config);
     const go = (m) => ctl.start(t.id, m);
     return h('div', { class: 'bt-picker' },
@@ -84,13 +96,27 @@ export function renderBattle(el, ctx, ctl) {
     );
   }
 
+  // ---------- 修行：積み上げ目標を選んでSTART ----------
+  function stackPicker(t) {
+    const sg = suggestStackTargets(t, config);
+    const go = (m) => ctl.start(t.id, m);
+    return h('div', { class: 'bt-picker stk' },
+      h('button', { type: 'button', class: 'btn btn-primary btn-big bt-go bt-go-stk', onclick: () => go(sg.recommended) },
+        '修行 START', h('small', { class: 'num' }, `${sg.recommended}分 積む`)),
+      h('div', { class: 'bt-picker-hint muted' }, '目標前に終えても、積んだぶんのごほうび'),
+      h('div', { class: 'bt-chips' }, sg.choices.map((m) => h('button', {
+        type: 'button', class: 'bt-chip' + (m === sg.recommended ? ' rec' : ''), onclick: () => go(m),
+      }, h('span', { class: 'num' }, m), '分'))),
+    );
+  }
+
   // ---------- 中断中のクエスト：続きから再開 ----------
   function resumePanel(t) {
-    const target = t.targetMin ? `目標 ${t.targetMin}分` : '';
+    const target = t.targetMin ? (isStack(t) ? `積み上げ目標 ${t.targetMin}分` : `目標 ${t.targetMin}分`) : '';
     return h('div', { class: 'bt-picker' },
       h('button', { type: 'button', class: 'btn btn-primary btn-big bt-go bt-resume', onclick: () => ctl.start(t.id) },
         '▶ 再開', h('small', { class: 'num' }, fmtClock(t.pausedSec))),
-      h('div', { class: 'bt-picker-hint muted' }, `${fmtClock(t.pausedSec)} 経過したところから続ける　${target}`),
+      h('div', { class: 'bt-picker-hint muted' }, `${fmtClock(t.pausedSec)} ${isStack(t) ? '積んだところから' : '経過したところから'}続ける　${target}`),
       h('div', { class: 'bt-chips' },
         h('button', { type: 'button', class: 'bt-chip bt-reset', onclick: () => ctl.resetPaused(t.id) }, '最初からやり直す')),
     );
@@ -98,10 +124,12 @@ export function renderBattle(el, ctx, ctl) {
 
   function enemyRow(t, s) {
     const open = openId === t.id;
+    const stk = isStack(t);
     const badge = t.kind === 'recovery'
       ? h('span', { class: 'bt-badge rec' }, RECOVERY_ICON[t.recoveryKind] || '🔋')
+      : stk ? h('span', { class: 'bt-badge stk', title: '修行' }, '⏳')
       : h('span', { class: `bt-badge w-${t.weight}` }, WEIGHT_LABEL[t.weight] || 'M');
-    return h('div', { class: 'bt-enemy-row' + (open ? ' open' : '') + (t.kind === 'recovery' ? ' rec' : '') },
+    return h('div', { class: 'bt-enemy-row' + (open ? ' open' : '') + (t.kind === 'recovery' ? ' rec' : '') + (stk ? ' stk' : '') },
       h('button', {
         type: 'button', class: 'bt-enemy-main', 'aria-expanded': String(open),
         onclick: () => { openId = open ? null : t.id; render(); },
@@ -110,7 +138,7 @@ export function renderBattle(el, ctx, ctl) {
         h('span', { class: 'bt-enemy-name' }, t.title),
         isPaused(t) ? h('span', { class: 'bt-tag bt-tag-paused' }, '⏸ 中断中') : null,
         t.plannedStart ? h('span', { class: 'bt-tag' }, `🕒 ${t.plannedStart}`) : null,
-        h('span', { class: 'bt-tag' }, `${t.estimateMin || config.DEFAULT_ESTIMATE[t.weight]}分`)),
+        h('span', { class: 'bt-tag' + (stk ? ' stk' : '') }, stk ? `⏳ ${t.estimateMin}分` : `${t.estimateMin || config.DEFAULT_ESTIMATE[t.weight]}分`)),
       open ? picker(t, s) : null,
     );
   }
@@ -134,8 +162,43 @@ export function renderBattle(el, ctx, ctl) {
     root.append(h('div', { class: 'bt-enemies' }, enemies.map((t) => enemyRow(t, s))));
   }
 
+  // ---------- 修行（時間を積み上げる） ----------
+  function renderStack(t) {
+    const s = store.get();
+    const combo = currentCombo(s, time.now(), config);
+    const g = stackGauge(h, t, config);
+    refs.stk = g;
+    refs.clock = h('b', { class: 'num' });
+    refs.clockLabel = h('div', { class: 'bt-clock-label' });
+    refs.weight = h('span', { class: 'bt-stk-w' });
+    const awake = !!s.settings?.stackKeepAwake;
+    refs.fight = h('div', { class: 'bt-fight stk' },
+      h('div', { class: 'bt-fight-top' },
+        h('span', { class: 'bt-vs' }, 'TRAINING'),
+        combo > 0 ? h('span', { class: 'bt-combo-chip sm' }, h('b', { class: 'num' }, `×${combo}`), h('small', {}, 'COMBO')) : null),
+      h('h2', { class: 'bt-fight-name' }, t.title),
+      h('div', { class: 'bt-stk-body' },
+        g.el,
+        h('div', { class: 'bt-stk-side' },
+          refs.clockLabel,
+          h('div', { class: 'bt-clock bt-stk-clock' }, refs.clock, h('small', { class: 'num' }, ` / ${fmtClock(t.targetMin * 60)}`)),
+          h('div', { class: 'bt-stk-now muted' }, 'いまの重さ ', refs.weight))),
+      h('div', { class: 'bt-target muted' }, `目標まで積めたら XP×${config.IN_TIME_MULT}　おかわりは +${Math.round(t.targetMin * config.STACK_OVERFLOW_CAP)}分まで`),
+      h('div', { class: 'bt-actions' },
+        h('button', { type: 'button', class: 'btn btn-primary btn-big bt-defeat bt-stk-done', onclick: () => ctl.defeat() }, '修行完了'),
+        h('button', { type: 'button', class: 'btn bt-pause', onclick: () => ctl.pause() },
+          '⏸ 中断', h('small', {}, '朝と夜に分けて積める')),
+        h('button', { type: 'button', class: 'bt-awake' + (awake ? ' on' : ''), 'aria-pressed': String(awake), onclick: () => ctl.toggleKeepAwake() },
+          awake ? '☀ 画面を点けたまま' : '🌙 画面が消えてもOK（時間は正しく積まれる）'),
+        h('button', { type: 'button', class: 'bt-retreat', onclick: () => ctl.retreat() }, 'いったん撤退（記録を消して戻す）')),
+    );
+    root.append(refs.fight);
+    tick();
+  }
+
   // ---------- 戦闘 ----------
   function renderFight(t) {
+    if (isStack(t)) { renderStack(t); return; }
     const rec = t.kind === 'recovery';
     refs.enemy = h('div', { class: `bt-enemy w-${t.weight}` + (rec ? ' rec' : '') }, enemySvg(h));
     refs.hp = h('i');
@@ -174,6 +237,17 @@ export function renderBattle(el, ctx, ctl) {
     if (mode !== 'fight' || !refs.clock) return;
     const t = store.get().tasks[fightId];
     if (!t || t.status !== 'active') return;
+    if (refs.stk) {
+      const c = stackClock(t, time.now(), config);
+      refs.stk.fill.style.height = `${(c.ratio * 100).toFixed(2)}%`;
+      refs.stk.over.style.height = `${(c.overflowRatio * 100).toFixed(2)}%`;
+      refs.clock.textContent = fmtClock(c.elapsedSec);
+      refs.clockLabel.textContent = c.reached ? (c.elapsedSec >= c.capSec ? 'おかわり満タン！' : '達成！おかわり中') : '積んだ時間';
+      refs.weight.textContent = c.weight;
+      refs.weight.className = `bt-stk-w w-${c.weight}`;
+      refs.fight.classList.toggle('reached', c.reached);
+      return;
+    }
     const c = battleClock(t, time.now(), config);
     refs.hp.style.width = `${(c.hpRatio * 100).toFixed(1)}%`;
     refs.clock.textContent = c.overtime ? `+${fmtClock(-c.remainSec)}` : fmtClock(c.remainSec);
@@ -192,15 +266,19 @@ export function renderBattle(el, ctx, ctl) {
     const next = nextEnemy(s, time.dateKey(), r.task.id);
     if (next) openId = next.id;
     const rec = r.task.kind === 'recovery';
-    root.append(h('div', { class: 'bt-result' },
+    const stk = r.mode === 'stack';
+    const timeLabel = stk
+      ? (r.inTime ? `目標達成！ XP×${config.IN_TIME_MULT}` : `積んだぶんのごほうび（重さ ${r.task.weight}）`)
+      : (r.inTime ? `時間内！ XP×${config.IN_TIME_MULT}` : '延長戦で撃破');
+    root.append(h('div', { class: 'bt-result' + (stk ? ' stk' : '') },
       h('div', { class: 'bt-result-head' },
-        h('div', { class: 'bt-result-title' }, rec ? '回復完了' : '撃破！'),
+        h('div', { class: 'bt-result-title' }, rec ? '回復完了' : stk ? '修行完了' : '撃破！'),
         h('div', { class: 'bt-result-name' }, r.task.title)),
       h('div', { class: 'bt-result-grid' },
         h('div', { class: 'bt-stat' }, h('b', { class: 'num xp' }, `+${r.xp}`), h('small', {}, 'XP')),
         h('div', { class: 'bt-stat' }, h('b', { class: 'num' }, `+${r.points}`), h('small', {}, r.planned ? 'pt（計画ボーナス込み）' : 'pt')),
         h('div', { class: 'bt-stat' }, h('b', { class: 'num combo' }, `×${r.combo}`), h('small', {}, 'COMBO')),
-        h('div', { class: 'bt-stat' }, h('b', { class: 'num' }, fmtClock(r.elapsedMin * 60)), h('small', {}, r.inTime ? `時間内！ XP×${config.IN_TIME_MULT}` : '延長戦で撃破'))),
+        h('div', { class: 'bt-stat' }, h('b', { class: 'num' }, fmtClock(r.elapsedMin * 60)), h('small', {}, timeLabel))),
       r.levelUps.length ? h('div', { class: 'bt-levelup' }, `LEVEL UP!  Lv ${r.levelUps[r.levelUps.length - 1]}`) : null,
     ));
     if (next) {
@@ -220,7 +298,7 @@ export function renderBattle(el, ctx, ctl) {
   const offStore = store.subscribe((s) => {
     const act = activeTask(s);
     // 戦闘の開始・終了・内容の変化があったときだけ描き直す
-    const next = act ? `F:${act.id}:${act.title}:${act.targetMin}:${act.weight}` : (ctl.lastResult ? `R:${ctl.lastResult.task.id}` : `I:${JSON.stringify(enemiesOf(s, time.dateKey()).map((t) => [t.id, t.title, t.weight, t.estimateMin, t.plannedStart]))}:${s.player.xp}`);
+    const next = act ? `F:${act.id}:${act.title}:${act.targetMin}:${act.weight}:${act.mode || ''}:${!!s.settings?.stackKeepAwake}` : (ctl.lastResult ? `R:${ctl.lastResult.task.id}` : `I:${JSON.stringify(enemiesOf(s, time.dateKey()).map((t) => [t.id, t.title, t.weight, t.estimateMin, t.plannedStart, t.mode]))}:${s.player.xp}`);
     if (next !== sig) { sig = next; render(); }
   });
   return () => { offTick(); offStore(); ctl.lastResult = null; root.remove(); };

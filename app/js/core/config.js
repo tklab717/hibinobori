@@ -18,6 +18,20 @@ export function comboMult(count) {      // コンボ倍率（最大2倍）
   return Math.min(1 + Math.max(0, count - 1) * 0.1, 2);
 }
 
+// 修行クエスト（F10：時間を積み上げる型。task.mode === 'stack'）
+export const STACK_CHOICES = [30, 60, 90, 120];   // 積み上げ目標の候補（分）
+export const STACK_MILESTONE_MIN = 15;            // 何分ごとに節目の演出を出すか
+export const STACK_WEIGHT_BY_MIN = { S: 20, M: 50 }; // 積んだ時間からの重さ：〜20分＝S、〜50分＝M、それ以上＝L
+export const STACK_OVERFLOW_CAP = 0.5;            // 目標を超えて積んだぶん（おかわり）は目標の +50% まで数える
+export const STACK_KEYWORDS = ['勉強', '学習', '練習', '読書', 'トレーニング', '修行', '稽古', '自習']; // 修行型を提案する言葉
+export const STACK_KEYWORD_DEFAULT_MIN = 30;      // 言葉だけで提案するときの目標（分）
+export const STACK_SUGGEST_MIN = 30;              // タイトルの時間表記がこれ以上なら修行型を提案
+export function stackWeight(min) {               // 積んだ時間（分）→ 重さ
+  if (min <= STACK_WEIGHT_BY_MIN.S) return 'S';
+  if (min <= STACK_WEIGHT_BY_MIN.M) return 'M';
+  return 'L';
+}
+
 // レベル
 export function xpForLevel(level) {     // そのレベルから次へ上がるのに必要な累計XP
   return Math.round(100 * level * (1 + (level - 1) * 0.15));
