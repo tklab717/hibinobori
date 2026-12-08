@@ -1,0 +1,98 @@
+/* F06 週の山。色・余白は tokens.css の変数だけを使う */
+.mt { display: flex; flex-direction: column; gap: var(--sp-3); padding-bottom: var(--sp-5); }
+.mt-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--sp-3); margin-top: var(--sp-2); }
+.mt-kicker { font-size: var(--fs-xs); letter-spacing: .14em; color: var(--neon-cyan); font-weight: 700; }
+.mt-name { font-size: var(--fs-xl); font-weight: 900; letter-spacing: .06em; line-height: 1.25; }
+.mt-name small { font-size: var(--fs-s); font-weight: 400; color: var(--text-2); margin-left: var(--sp-2); letter-spacing: 0; }
+.mt-days { display: flex; align-items: baseline; gap: 2px; flex: none; color: var(--text-2); }
+.mt-days small { font-size: var(--fs-xs); }
+.mt-days b { font-size: var(--fs-xl); color: var(--text); margin: 0 2px; }
+
+/* 山の絵 */
+.mt-stage { border-radius: var(--r-l); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.mt-stage.summited { border-color: var(--gold); box-shadow: 0 0 24px rgba(255, 211, 107, .25); }
+.mt-svg { display: block; width: 100%; height: auto; }
+.mt-star { fill: var(--text); opacity: .5; animation: mt-twinkle 3s ease-in-out infinite; }
+.mt-back { fill: var(--surface); opacity: .45; }
+.mt-snow { fill: var(--text); opacity: .82; }
+.mt-edge { fill: none; stroke-width: 2.2; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(0, 194, 255, .6)); }
+.mt-trail { fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-dasharray: 1 7; stroke-linecap: round; opacity: .35; }
+.mt-trail-on { fill: none; stroke: var(--gold); stroke-width: 3.4; stroke-dasharray: 1 7; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--gold)); }
+.mt-camp path { fill: var(--bg-2); stroke: var(--text-3); stroke-width: 1.2; }
+.mt-camp text { fill: var(--text-3); font-size: 9px; font-weight: 700; font-family: var(--font-num); }
+.mt-camp.on path { fill: var(--gold); stroke: var(--gold); filter: drop-shadow(0 0 3px var(--gold)); }
+.mt-camp.on text { fill: var(--gold); }
+.mt-flag line { stroke: var(--text-2); stroke-width: 1.6; }
+.mt-flag path { fill: var(--text-3); }
+.mt-flag.on path { fill: var(--gold); filter: drop-shadow(0 0 5px var(--gold)); animation: mt-wave 1.2s ease-in-out infinite; transform-origin: 0 -15px; }
+.mt-dot-glow { fill: var(--dot-light); opacity: .22; }
+.mt-dot-body { fill: var(--dot-body); stroke: var(--dot-light); stroke-width: 1.4; filter: drop-shadow(0 0 5px var(--dot-light)); }
+.mt-dot-visor { fill: var(--bg); }
+.mt-dot-eye { fill: var(--dot-eye); }
+.mt-dot-bob { animation: mt-bob 1.8s ease-in-out infinite; }
+
+/* 標高 */
+.mt-alt { display: flex; align-items: baseline; justify-content: center; gap: var(--sp-1); margin-top: var(--sp-2); }
+.mt-alt b { font-size: var(--fs-huge); line-height: 1; background: var(--neon-grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(0, 194, 255, .35)); }
+.mt-alt span { font-size: var(--fs-xl); font-weight: 800; color: var(--neon-violet); }
+.mt-alt small { font-size: var(--fs-m); color: var(--text-3); margin-left: var(--sp-2); }
+.mt-pts { text-align: center; font-size: var(--fs-s); margin-top: calc(var(--sp-2) * -1); }
+.mt-pts b { color: var(--text); font-size: var(--fs-l); }
+.mt-bar { position: relative; height: 10px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-pill); overflow: visible; }
+.mt-bar i { display: block; height: 100%; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet), var(--gold)); box-shadow: var(--glow); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+.mt-tick { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--text-3); }
+.mt-tick.on { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 6px var(--gold); }
+.mt-next { text-align: center; font-size: var(--fs-m); font-weight: 700; }
+.mt-next b { color: var(--gold); font-size: var(--fs-l); }
+.mt-next small { display: block; font-size: var(--fs-xs); color: var(--text-3); font-weight: 400; }
+.mt-next.done { color: var(--gold); text-shadow: 0 0 10px rgba(255, 211, 107, .5); }
+.mt-next.done b { color: var(--text); }
+
+.mt-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-1); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); padding: var(--sp-3) var(--sp-2); }
+.mt-stat { display: flex; flex-direction: column; align-items: center; line-height: 1.2; min-width: 0; }
+.mt-stat b { font-size: var(--fs-xl); }
+.mt-stat em { font-style: normal; font-size: var(--fs-xs); color: var(--text-2); font-weight: 700; margin-left: 1px; }
+.mt-stat small { font-size: 10px; color: var(--text-3); white-space: nowrap; }
+.mt-change { width: 100%; color: var(--text-2); font-weight: 400; font-size: var(--fs-s); background: transparent; border: 1px solid var(--line); }
+.mt-log { display: flex; flex-direction: column; gap: var(--sp-1); }
+.mt-log .section-title { margin-top: var(--sp-3); }
+.mt-log-row { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--surface); border-radius: var(--r-s); }
+.mt-log-row small { margin-left: auto; font-size: var(--fs-xs); }
+
+/* 山を選ぶ */
+.mt-reason { font-size: var(--fs-s); margin-top: calc(var(--sp-2) * -1); }
+.mt-picks { display: flex; flex-direction: column; gap: var(--sp-3); }
+.mt-pick { display: flex; align-items: stretch; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; transition: transform .15s, border-color .2s; }
+.mt-pick.rec { border-color: var(--neon-violet); box-shadow: var(--glow); }
+.mt-pick:active { transform: scale(.98); }
+.mt-pick-art { flex: none; width: 42%; }
+.mt-pick-art .mt-svg { height: 100%; object-fit: cover; }
+.mt-pick-body { flex: 1; min-width: 0; padding: var(--sp-3); display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.mt-pick-name { font-size: var(--fs-l); font-weight: 800; }
+.mt-pick-meta { font-size: var(--fs-xs); }
+.mt-pick-meta b { color: var(--text); font-size: var(--fs-s); }
+.mt-pick-badges { display: flex; flex-wrap: wrap; gap: var(--sp-1); min-height: 18px; }
+.mt-badge { font-size: 10px; padding: 1px var(--sp-2); border-radius: var(--r-pill); background: var(--bg-2); color: var(--text-2); }
+.mt-badge.rec { background: var(--neon-grad); color: var(--text); font-weight: 700; }
+.mt-badge.done { color: var(--gold); }
+
+/* 登頂の演出 */
+.mt-fx { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); padding: var(--sp-5); background: radial-gradient(circle at 50% 40%, rgba(58, 48, 40, .97), rgba(11, 16, 38, .98) 65%); animation: mt-fade .25s ease-out; transition: opacity .45s; overflow: hidden; }
+.mt-fx.out { opacity: 0; pointer-events: none; }
+.mt-fx-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255, 211, 107, .08) 0 6deg, transparent 6deg 18deg); animation: mt-spin 18s linear infinite; pointer-events: none; }
+.mt-fx > *:not(.mt-fx-rays) { position: relative; }
+.mt-fx-kicker { font-size: var(--fs-s); letter-spacing: .6em; color: var(--gold); font-weight: 800; animation: mt-rise .5s .1s ease-out both; }
+.mt-fx-title { font-size: var(--fs-huge); font-weight: 900; letter-spacing: .12em; line-height: 1; color: var(--gold); text-shadow: 0 0 24px var(--gold); animation: mt-pop .55s .15s cubic-bezier(.2, 1.6, .4, 1) both; }
+.mt-fx-art { width: min(100%, 360px); border-radius: var(--r-l); overflow: hidden; border: 1px solid var(--gold); box-shadow: 0 0 30px rgba(255, 211, 107, .35); animation: mt-rise .6s .3s ease-out both; }
+.mt-fx-name { font-size: var(--fs-xl); font-weight: 900; letter-spacing: .1em; animation: mt-rise .5s .5s ease-out both; }
+.mt-fx-alt { font-size: var(--fs-xxl); background: var(--neon-grad); -webkit-background-clip: text; background-clip: text; color: transparent; animation: mt-rise .5s .6s ease-out both; }
+.mt-fx-btn { margin-top: var(--sp-3); min-width: 200px; animation: mt-rise .5s .8s ease-out both; }
+
+@keyframes mt-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .8; } }
+@keyframes mt-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes mt-wave { 0%, 100% { transform: skewY(0); } 50% { transform: skewY(-8deg); } }
+@keyframes mt-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mt-spin { to { transform: rotate(360deg); } }
+@keyframes mt-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes mt-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mt-fx-rays, .mt-dot-bob, .mt-star, .mt-flag.on path { animation: none; } }
