@@ -1,0 +1,59 @@
+/* デザイントークン（契約）。色・余白・フォントはこの変数だけを使う。 */
+:root {
+  /* 背景 */
+  --bg: #0b1026;
+  --bg-2: #131a3a;
+  --surface: #182046;
+  --surface-2: #212a58;
+  --line: #2a3554;
+
+  /* 文字 */
+  --text: #eef2ff;
+  --text-2: #a9b4d6;
+  --text-3: #6f7aa3;
+
+  /* ネオン（アクセント） */
+  --neon-cyan: #00c2ff;
+  --neon-violet: #7a5cff;
+  --neon-grad: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet));
+  --gold: #ffd36b;        /* 登山道・コンボ・称賛 */
+  --hot: #ff4f7a;         /* 敵・緊張 */
+  --ok: #2bd47d;          /* 回復・完了 */
+  --warn: #ffb347;        /* 延長戦（責めない色） */
+
+  /* ドット */
+  --dot-body: #3a6ea8;
+  --dot-light: #8fd8ff;
+  --dot-eye: #7fd4ff;
+
+  /* 予定ブロックの色（1日マップ） */
+  --blk-sleep: #2b2f66;
+  --blk-commute: #4a5578;
+  --blk-meal: #b8862e;
+  --blk-work: #2f6fb0;
+  --blk-family: #c0628a;
+  --blk-free: #39406a;
+  --blk-task: #7a5cff;
+  --blk-rest: #2bd47d;
+  --blk-idle: #3a3f55;    /* なんとなく過ぎた時間 */
+
+  /* 文字 */
+  --font: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-num: "SF Pro Rounded", "Hiragino Sans", system-ui, sans-serif;
+  --fs-xs: 11px; --fs-s: 13px; --fs-m: 15px; --fs-l: 18px; --fs-xl: 24px; --fs-xxl: 40px; --fs-huge: 64px;
+
+  /* 余白・角丸 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r-s: 8px; --r-m: 14px; --r-l: 22px; --r-pill: 999px;
+
+  /* 影・発光 */
+  --glow: 0 0 16px rgba(0, 194, 255, .35);
+  --shadow: 0 8px 24px rgba(0, 0, 0, .35);
+
+  /* レイアウト */
+  --header-h: 52px;
+  --tabbar-h: 64px;
+  --max-w: 560px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

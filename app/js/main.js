@@ -1,0 +1,54 @@
+// 起動処理。コアを用意し、各機能の init を順番に呼ぶ。
+// 機能を追加したら FEATURES に1行足す（このファイルの変更は decisions.md に記録）。
+import { createStore } from './core/store.js';
+import { createBus } from './core/bus.js';
+import { createRouter } from './core/router.js';
+import * as time from './core/time.js';
+import * as config from './core/config.js';
+import * as ui from './core/ui.js';
+
+const FEATURES = [
+  ['quest', () => import('./features/quest/index.js')],
+  ['battle', () => import('./features/battle/index.js')],
+  ['daymap', () => import('./features/daymap/index.js')],
+  ['hp', () => import('./features/hp/index.js')],
+  ['result', () => import('./features/result/index.js')],
+  ['mountain', () => import('./features/mountain/index.js')],
+  ['cards', () => import('./features/cards/index.js')],
+  ['dot', () => import('./features/dot/index.js')],
+];
+
+async function boot() {
+  const debug = new URLSearchParams(location.search).has('debug');
+  const store = createStore();
+  const bus = createBus({ debug });
+  const router = createRouter({
+    viewEl: document.getElementById('view'),
+    navEl: document.getElementById('nav'),
+    defaultRoute: 'today',
+  });
+  ui.bindSettings(() => store.get().settings);
+  const ctx = { store, bus, router, time, config, ui };
+
+  // 1つの機能が壊れても他は動くようにする
+  for (const [name, load] of FEATURES) {
+    try {
+      const mod = await load();
+      await mod.init?.(ctx);
+    } catch (e) {
+      console.error(`[main] 機能「${name}」の初期化に失敗`, e);
+    }
+  }
+
+  // 開発用：コンソールから触れるようにする
+  window.hibinobori = ctx;
+
+  router.start();
+  bus.emit('app:ready', {});
+
+  if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('[sw]', e));
+  }
+}
+
+boot();

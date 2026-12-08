@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ヒビノボリ">
+<title>ヒビノボリ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+<header class="app-header">
+  <a href="#/today" class="brand" aria-label="ヒビノボリ">
+    <img src="assets/icon.svg" alt="" width="28" height="28">
+    <span>ヒビノボリ</span>
+  </a>
+  <div id="header-slot" class="header-slot"><!-- HPゲージ・レベルなどを各機能が差し込む --></div>
+</header>
+<main id="view" class="view"></main>
+<nav id="nav" class="tabbar"></nav>
+<div id="overlay" class="overlay"><!-- ドットなど常駐表示 --></div>
+<div id="toast" class="toast-root"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

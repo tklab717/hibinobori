@@ -1,0 +1,92 @@
+# データモデル（契約）
+
+保存先：`localStorage['hibinobori:v1']`（JSON）。読み書きは必ず `store` 経由。
+形を変えるときは `core/store.js` の `SCHEMA_VERSION` を上げ、`migrate()` に変換処理を足し、`docs/decisions.md` に記録する。
+
+## 全体
+
+```js
+{
+  version: 1,
+  player:   Player,
+  tasks:    { [taskId]: Task },        // 全タスク（日付で絞り込む）
+  templates: Template[],               // 定期タスク・決まった予定のひな形
+  days:     { [dateKey]: Day },        // 'YYYY-MM-DD'
+  weeks:    { [weekKey]: Week },       // 'YYYY-Www'
+  mountains: { currentId: string|null, climbed: ClimbRecord[] },
+  settings: { sound: true, haptics: true, dotLines: true }
+}
+```
+
+## Player
+```js
+{ xp: 0, level: 1, hp: 100, hpMax: 100, combo: 0,
+  streak: 0, lastActiveDate: null, restTickets: 1, restTicketWeek: null }
+```
+
+## Task
+```js
+{
+  id: 't_xxxx',
+  title: '週報を書く',
+  weight: 'S' | 'M' | 'L',          // ポイントの重さ（config.POINTS）
+  kind: 'quest' | 'recovery',        // recovery = 睡眠・休憩などの回復クエスト
+  recoveryKind?: 'sleep' | 'rest' | 'meal',
+  date: '2026-12-08',                // 実行予定日
+  status: 'todo' | 'active' | 'done' | 'skipped',
+  planned: false,                    // 1日マップに配置してから着手したら true（計画ボーナス）
+  plannedStart?: '19:00',            // 1日マップ上の開始予定
+  estimateMin?: 15,                  // 見積り（分）
+  targetMin?: 15,                    // START時に選んだ目標タイム（分）
+  startedAt?: ISO文字列,
+  doneAt?: ISO文字列,
+  inTime?: true,                     // 目標タイム内に撃破したか
+  templateId?: 'tpl_xxxx',
+  createdAt: ISO文字列
+}
+```
+
+## Template（定期タスク・決まった予定）
+```js
+{ id: 'tpl_xxxx', type: 'task' | 'block',
+  title: '通勤', blockType?: BlockType, weight?: 'S'|'M'|'L',
+  start?: '07:00', end?: '08:00',
+  days: [1,2,3,4,5]  // 曜日（0=日〜6=土）
+}
+```
+
+## Day
+```js
+{
+  date: '2026-12-08',
+  blocks: Block[],      // 予定（1日マップ）
+  log: LogEntry[],      // 実績（自動記録）
+  closed: false,        // 夜のリザルトを確定したか
+  result?: DayResult
+}
+```
+- `Block`：`{ id, type: BlockType, start: 'HH:MM', end: 'HH:MM', taskId?, label }`
+- `BlockType`：`'sleep' | 'commute' | 'meal' | 'work' | 'family' | 'free' | 'task' | 'rest'`
+  - `free` は「余白」。意図した時間として数える
+- `LogEntry`：`{ type: BlockType, start: ISO, end: ISO, taskId? }`
+- `DayResult`：`{ defeated, points, intendedRatio, planRate, recoveryScore, rank: 'S'|'A'|'B' }`
+
+## Week
+```js
+{ weekKey: '2026-W50', mountainId: 'takao', targetPoints: 10,
+  points: 0, campsReached: 0, summitedAt: null, recoveryPoints: 0 }
+```
+
+## ClimbRecord
+```js
+{ mountainId: 'takao', weekKey: '2026-W49', summitedAt: ISO文字列 }
+```
+
+## 山データ（静的：`app/data/mountains.json`）
+```js
+{ id: 'fuji', name: '富士山', nameEn: 'Mount Fuji', country: 'JP', region: '山梨県・静岡県',
+  elevation: 3776, tier: 4, lat: 35.3606, lng: 138.7274,
+  verified: false,   // 標高・座標を公的情報で確認したら true
+  cards: [ { camp: 1, title: '…', body: '3行以内' } ]  // camp: 1〜5（5=山頂）
+}
+```

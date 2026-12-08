@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>ヒビノボリ アプリ提案</title>
+<style>
+:root{--ink:#1c2433;--red:#e25141;--blue:#3a6ea8;--amber:#c08a2d;--bg:#f4f6fa;--line:#dde3ec;--sub:#5b6577}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink)}
+body{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-size:15px;line-height:1.95;overflow:hidden}
+.deck{height:100dvh;position:relative}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;transform:translateX(16px)}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.inner{max-width:560px;margin:0 auto}
+.pg{font-size:12px;color:var(--sub);letter-spacing:.1em}
+h1,h2,h3{font-family:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;line-height:1.5}
+h1{font-size:30px;margin:8px 0 6px}
+h2{font-size:22px;margin:4px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+h3{font-size:17px;margin:4px 0}
+p{margin:8px 0}
+em{font-style:normal;background:linear-gradient(transparent 60%,rgba(226,81,65,.22) 60%);font-weight:700}
+.lead{color:var(--sub)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.card.accent{border-left:5px solid var(--red)}
+.card.note{border-left:5px solid var(--amber);background:#fffaf0;font-size:14px}
+.keypoint{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.mark{flex:0 0 34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:10px 12px 10px 48px;background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
+.summary{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px;margin:10px 0}
+.summary th,.summary td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.summary th{background:#eef2f8;font-weight:700}
+.summary td.hi{color:var(--red);font-weight:700}
+.summary td.lo{color:var(--sub)}
+.toc{list-style:none}
+.toc li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.toc b{color:var(--red);margin-right:8px}
+.svgwrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0}
+.svgwrap svg{width:100%;height:auto;display:block}
+.cap{font-size:12px;color:var(--sub);text-align:center;margin-top:4px}
+.phone{margin:10px auto;width:220px;border-radius:26px;background:#0d1220;padding:16px 14px;color:#e8ecf5;font-size:12px;line-height:1.6;box-shadow:0 8px 24px rgba(28,36,51,.25)}
+.phone .t{color:#7fd4ff;font-size:10px;letter-spacing:.15em}
+.phone .q{border:1px solid #2a3554;border-radius:10px;padding:8px;margin:6px 0;display:flex;justify-content:space-between}
+.phone .q.done{opacity:.4;text-decoration:line-through}
+.phone .hp{height:6px;border-radius:3px;background:#2a3554;margin-top:4px;overflow:hidden}
+.phone .hp i{display:block;height:100%;width:62%;background:linear-gradient(90deg,#ff4f7a,#ffb347)}
+.phone .btn{margin-top:10px;text-align:center;padding:10px;border-radius:12px;background:linear-gradient(90deg,#00c2ff,#7a5cff);font-weight:700;letter-spacing:.2em}
+.phone .combo{color:#ffb347;font-weight:700}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:0 4px 16px rgba(28,36,51,.12);z-index:10}
+nav button{white-space:nowrap;flex:0 0 auto;border:0;background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+nav button:disabled{opacity:.3}
+.dots{display:flex;gap:4px}
+.dots span{width:6px;height:6px;border-radius:50%;background:#c3cad6}
+.dots span.on{background:var(--red);width:14px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="deck">
+<!-- SLIDES -->
+
+<section class="slide">
+<div class="inner">
+<div class="pg">APP PROPOSAL</div>
+<svg viewBox="0 0 100 100" width="88" height="88" style="border-radius:20px;box-shadow:0 6px 16px rgba(28,36,51,.25);margin-top:6px"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1430"/><stop offset="1" stop-color="#1d1450"/></linearGradient>
+<linearGradient id="neon" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00c2ff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient>
+<radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff7a59"/></radialGradient>
+<linearGradient id="bgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#7a5cff"/></linearGradient>
+<radialGradient id="dot" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#8fd8ff"/><stop offset="1" stop-color="#3a6ea8"/></radialGradient>
+</defs>
+<rect width="100" height="100" fill="url(#bg)"/>
+<circle cx="50" cy="44" r="17" fill="url(#sun)"/>
+<path d="M0 100 L0 93 L8 82 L38 40 L50 54 L62 34 L92 82 L100 93 L100 100 Z" fill="#141c3e"/>
+<path d="M8 82 L38 40 L50 54 L62 34 L92 82" fill="none" stroke="url(#neon)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="62" cy="28" r="5" fill="url(#dot)"/><rect x="58.6" y="26.6" width="6.8" height="3" rx="1.5" fill="#0d1430"/>
+</svg>
+<h1>ヒビノボリ</h1>
+<div class="pg">HIBINOBORI ― 日々、登る。</div>
+<p class="lead">毎日のタスクを「撃破する敵」に変えて、<em>速く着手し、続けたくなる</em>アプリ</p>
+<div class="card">
+<ul class="toc">
+<li><b>01</b>核心：何を解決するか</li>
+<li><b>02</b>全体像：1日のループ</li>
+<li><b>03</b>着手を速くする仕組み</li>
+<li><b>04</b>続けたくなる仕組み</li>
+<li><b>05</b>制限時間：減点ではなくボーナス</li>
+<li><b>06</b>1日マップ：時間の上にタスクを置く</li>
+<li><b>07</b>HPと回復クエスト・1日の指標</li>
+<li><b>08</b>1週間＝1つの山</li>
+<li><b>09</b>世界の山を旅する</li>
+<li><b>10</b>見どころカード・地図・図鑑</li>
+<li><b>11</b>相棒キャラ「ドット」</li>
+<li><b>12</b>ドットの反応</li>
+<li><b>13</b>画面とデザイン</li>
+<li><b>14</b>失敗しやすい点と対策</li>
+<li><b>15</b>MVPと次の一手</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">01 / 核心</div>
+<h2>敵は「タスク」ではなく「着手の重さ」</h2>
+<p>タスクが片付かない原因の多くは、作業量そのものではなく<em>始めるまでの摩擦</em>と、やっても手応えがないことです。</p>
+<div class="svgwrap">
+<svg viewBox="0 0 320 150">
+<text x="10" y="20" font-size="12" fill="#5b6577">従来のToDo</text>
+<rect x="10" y="30" width="190" height="22" rx="4" fill="#dde3ec"/>
+<text x="16" y="46" font-size="11" fill="#1c2433">迷う・後回し</text>
+<rect x="200" y="30" width="80" height="22" rx="4" fill="#3a6ea8"/>
+<text x="206" y="46" font-size="11" fill="#fff">作業</text>
+<text x="284" y="46" font-size="11" fill="#5b6577">…無反応</text>
+<text x="10" y="88" font-size="12" fill="#5b6577">ヒビノボリ</text>
+<rect x="10" y="98" width="40" height="22" rx="4" fill="#e25141"/>
+<text x="14" y="114" font-size="11" fill="#fff">START</text>
+<rect x="50" y="98" width="80" height="22" rx="4" fill="#3a6ea8"/>
+<text x="56" y="114" font-size="11" fill="#fff">作業</text>
+<text x="136" y="114" font-size="11" fill="#c08a2d" font-weight="700">撃破！XP＋コンボ</text>
+</svg>
+<div class="cap">「迷う時間」を削り、終わった瞬間に手応えを返す</div>
+</div>
+<div class="card accent"><b>North Star：</b>「START」を押すまでの時間を短くし、撃破の手応えで明日も開きたくなる状態をつくる。</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">02 / 全体像</div>
+<h2>1日のループ</h2>
+<ol class="steps">
+<li><b>朝の30秒：出撃準備</b><br>今日のクエストを1日マップに配置。1件3秒で入力、定期タスクは自動で入る。1日の上限はレベルで解放（Lv1は3件〜）</li>
+<li><b>START</b><br>目標タイムを選んでスタート（前回の実績から自動で提案）。「2分だけ」から始めてもよい。タイマーが動き、敵のHPが減る</li>
+<li><b>撃破</b><br>完了タップでエフェクト・効果音・振動。続けて倒すとコンボ</li>
+<li><b>夜のリザルト</b><br>予定と実績の比較、撃破数、今週の山の標高、連続記録</li>
+</ol>
+<div class="card note">上限があるので、選ぶこと自体が「今日やること」を絞る判断になる。こなせる量が増えるほど上限も広がる。</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">03 / 着手</div>
+<h2>着手を速くする3つの仕組み</h2>
+<div class="keypoint"><div class="mark">1</div><div><b>2分ジャブ</b><br>最初の一手だけをやる。始めてしまえば続けやすい、という性質を使う。</div></div>
+<div class="keypoint"><div class="mark">2</div><div><b>ボタンは2つだけ</b><br>「START」と「撃破」。迷う余地をUIから消す。</div></div>
+<div class="keypoint"><div class="mark">3</div><div><b>次の敵を自動で提示</b><br>撃破後、残りから1件をすぐ表示。「次どれやろう」で止まらない。</div></div>
+<div class="card accent">判断はアプリに任せ、本人は<em>押して動くだけ</em>にする。</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">04 / 継続</div>
+<h2>続けたくなる仕組み</h2>
+<table class="summary">
+<tr><th>仕組み</th><th>効く理由</th></tr>
+<tr><td class="hi">コンボ</td><td>連続撃破で倍率。流れを切りたくなくなる</td></tr>
+<tr><td class="hi">スピードボーナス</td><td>見積りより早いと加点。見積りが当たるほど「予測精度スコア」UP</td></tr>
+<tr><td class="hi">休息チケット</td><td>週1回休んでも記録が途切れない。燃え尽き防止</td></tr>
+<tr><td>週ボス</td><td>大きな案件を分割し、山の途中に出る「難所」として倒す</td></tr>
+<tr><td class="hi">週の山</td><td>週の撃破ポイントで登頂。こなせる量が増えるほど高い山へ</td></tr>
+</table>
+<div class="card note">予測精度スコアは「自分の見積りのクセ」が数字で見える仕組み。計画の精度そのものが上がっていく。</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">05 / 制限時間</div>
+<h2>制限時間：減点ではなくボーナス</h2>
+<p>締め切りが見えると集中しやすく、作業が時間いっぱいまで膨らみにくくなります。一方で、時間切れを失敗にすると、見積りが外れた日に気持ちが折れてしまいます。</p>
+<div class="svgwrap">
+<svg viewBox="0 0 320 120">
+<rect x="10" y="40" width="180" height="26" rx="5" fill="#3a6ea8"/>
+<text x="18" y="58" font-size="12" fill="#fff" font-weight="700">目標タイム内</text>
+<rect x="190" y="40" width="120" height="26" rx="5" fill="#dde3ec"/>
+<text x="198" y="58" font-size="12" fill="#1c2433">延長戦</text>
+<line x1="190" y1="30" x2="190" y2="76" stroke="#e25141" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="160" y="24" font-size="11" fill="#e25141">目標タイム</text>
+<text x="18" y="92" font-size="11" fill="#e25141" font-weight="700">撃破 → XP×2</text>
+<text x="18" y="108" font-size="11" fill="#5b6577">残り時間が多いほど加点</text>
+<text x="198" y="92" font-size="11" fill="#1c2433">撃破 → 通常XP</text>
+<text x="198" y="108" font-size="11" fill="#5b6577">ペナルティなし</text>
+</svg>
+<div class="cap">時間内に終えれば報酬が増え、超えても失うものはない</div>
+</div>
+<ol class="steps">
+<li><b>目標タイム</b>：START時に選ぶ（前回の実績から自動で提案）</li>
+<li><b>時間内に撃破</b>：XPが倍。「あと3分！」の演出で緊張感を出す</li>
+<li><b>時間超過</b>：タイマーの色が変わって「延長戦」になるだけ</li>
+<li><b>タイムアタック（任意）</b>：「30分で3体」など、やる気のある日だけ挑戦</li>
+</ol>
+<div class="card accent">スピードを<em>報酬で引き出し、罰では縛らない</em>。</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">06 / 1日マップ</div>
+<h2>1日マップ：時間の上にタスクを置く</h2>
+<p>1日を1本のタイムラインで見せ、その上にタスクを配置します。<em>「どう使うつもりか」と「どう使えたか」</em>を同じ画面で比べられます。</p>
+<div class="svgwrap"><svg viewBox="0 0 320 352"><text x="44" y="12" font-size="11" fill="#1c2433" font-weight="700">予定</text><text x="186" y="12" font-size="11" fill="#1c2433" font-weight="700">実績（自動記録）</text><text x="4" y="24" font-size="10" fill="#5b6577">6時</text><line x1="38" y1="20" x2="316" y2="20" stroke="#eef2f8"/><text x="4" y="78" font-size="10" fill="#5b6577">9時</text><line x1="38" y1="74" x2="316" y2="74" stroke="#eef2f8"/><text x="4" y="132" font-size="10" fill="#5b6577">12時</text><line x1="38" y1="128" x2="316" y2="128" stroke="#eef2f8"/><text x="4" y="186" font-size="10" fill="#5b6577">15時</text><line x1="38" y1="182" x2="316" y2="182" stroke="#eef2f8"/><text x="4" y="240" font-size="10" fill="#5b6577">18時</text><line x1="38" y1="236" x2="316" y2="236" stroke="#eef2f8"/><text x="4" y="294" font-size="10" fill="#5b6577">21時</text><line x1="38" y1="290" x2="316" y2="290" stroke="#eef2f8"/><text x="4" y="348" font-size="10" fill="#5b6577">24時</text><line x1="38" y1="344" x2="316" y2="344" stroke="#eef2f8"/><rect x="42" y="21" width="132" height="16" rx="4" fill="#c08a2d"/><text x="48" y="33" font-size="10" fill="#fff">朝・準備</text><rect x="42" y="39" width="132" height="16" rx="4" fill="#8a94a6"/><text x="48" y="51" font-size="10" fill="#fff">通勤</text><rect x="42" y="57" width="132" height="70" rx="4" fill="#3a6ea8"/><text x="48" y="96" font-size="10" fill="#fff">仕事クエスト×3</text><rect x="42" y="129" width="132" height="16" rx="4" fill="#c08a2d"/><text x="48" y="141" font-size="10" fill="#fff">昼食・休憩</text><rect x="42" y="147" width="132" height="88" rx="4" fill="#3a6ea8"/><text x="48" y="195" font-size="10" fill="#fff">仕事クエスト×2</text><rect x="42" y="237" width="132" height="16" rx="4" fill="#8a94a6"/><text x="48" y="249" font-size="10" fill="#fff">通勤</text><rect x="42" y="255" width="132" height="34" rx="4" fill="#c08a2d"/><text x="48" y="276" font-size="10" fill="#fff">家族・夕食</text><rect x="42" y="291" width="132" height="16" rx="4" fill="#e25141"/><text x="48" y="303" font-size="10" fill="#fff">自分クエスト</text><rect x="42" y="309" width="132" height="16" rx="4" fill="#b9c6d8"/><text x="48" y="321" font-size="10" fill="#1c2433">余白</text><rect x="42" y="327" width="132" height="16" rx="4" fill="#1c2433"/><text x="48" y="339" font-size="10" fill="#fff">睡眠</text><rect x="182" y="21" width="132" height="16" rx="4" fill="#c08a2d"/><text x="188" y="33" font-size="10" fill="#fff">朝</text><rect x="182" y="39" width="132" height="16" rx="4" fill="#8a94a6"/><text x="188" y="51" font-size="10" fill="#fff">通勤</text><rect x="182" y="57" width="132" height="52" rx="4" fill="#3a6ea8"/><text x="188" y="87" font-size="10" fill="#fff">仕事</text><rect x="182" y="111" width="132" height="16" rx="4" fill="#dde3ec"/><text x="188" y="123" font-size="10" fill="#1c2433">なんとなく</text><rect x="182" y="129" width="132" height="16" rx="4" fill="#c08a2d"/><text x="188" y="141" font-size="10" fill="#fff">休憩</text><rect x="182" y="147" width="132" height="88" rx="4" fill="#3a6ea8"/><text x="188" y="195" font-size="10" fill="#fff">仕事</text><rect x="182" y="237" width="132" height="16" rx="4" fill="#8a94a6"/><text x="188" y="249" font-size="10" fill="#fff">通勤</text><rect x="182" y="255" width="132" height="34" rx="4" fill="#c08a2d"/><text x="188" y="276" font-size="10" fill="#fff">家族</text><rect x="182" y="291" width="132" height="16" rx="4" fill="#e25141"/><text x="188" y="303" font-size="10" fill="#fff">自分</text><rect x="182" y="309" width="132" height="16" rx="4" fill="#dde3ec"/><text x="188" y="321" font-size="10" fill="#1c2433">なんとなく</text><rect x="182" y="327" width="132" height="16" rx="4" fill="#1c2433"/><text x="188" y="339" font-size="10" fill="#fff">睡眠</text></svg>
+<div class="cap">夜のリザルトで予定と実績を並べる。グレーが「なんとなく過ぎた時間」</div>
+</div>
+<ol class="steps">
+<li><b>決まった予定は自動配置</b>：睡眠・通勤・食事はテンプレートで毎日入る</li>
+<li><b>空き枠にタスクを置く</b>：ドラッグで配置。ドットが「19時に30分空いてるよ」と提案</li>
+<li><b>実績は自動記録</b>：STARTと撃破の時刻がそのまま実績になり、手入力は不要</li>
+</ol>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">07 / HPと指標</div>
+<h2>HPと回復クエスト</h2>
+<p>ドットに<b>HP（スタミナ）</b>を持たせます。タスクで減り、睡眠や休憩で回復します。休憩は「サボり」ではなく、<em>次の敵を倒すための回復クエスト</em>になります。</p>
+<div class="svgwrap">
+<svg viewBox="0 0 320 110">
+<polyline points="10,30 60,30 90,55 120,75 140,45 170,60 200,80 230,50 260,70 290,95" fill="none" stroke="#3a6ea8" stroke-width="3"/>
+<line x1="10" y1="100" x2="310" y2="100" stroke="#dde3ec"/>
+<circle cx="140" cy="45" r="5" fill="#c08a2d"/><text x="128" y="36" font-size="10" fill="#c08a2d">休憩で回復</text>
+<circle cx="230" cy="50" r="5" fill="#c08a2d"/><text x="218" y="41" font-size="10" fill="#c08a2d">夕食・家族</text>
+<text x="10" y="20" font-size="10" fill="#5b6577">朝：睡眠7h達成でHP満タン</text>
+<text x="200" y="108" font-size="10" fill="#5b6577">夜：睡眠で全回復へ</text>
+</svg>
+<div class="cap">タスクで下がり、休むと戻る。1日のエネルギーの流れが見える</div>
+</div>
+<table class="summary">
+<tr><th>指標</th><th>意味</th></tr>
+<tr><td class="hi">意図した時間の割合</td><td>起きている時間のうち、自分で使い道を決めて過ごせた割合（中心の指標。予定した余白も含む）</td></tr>
+<tr><td>計画の達成率</td><td>置いたブロックをどれだけ実行できたか</td></tr>
+<tr><td>回復スコア</td><td>睡眠と休憩をどれだけ確保できたか</td></tr>
+</table>
+<div class="card note">夜ふかしすると翌日のHP上限が下がるだけで、減点はしない。何もしない「余白」も計画どおりの過ごし方として扱う。</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">08 / 山</div>
+<h2>1週間＝1つの山</h2>
+<p>評価の軸は<em>「1週間で、どれだけ多くのタスクを意識してこなせたか」</em>。週の撃破ポイントがそのまま標高になり、目標に届けば登頂です。</p>
+<div class="svgwrap"><svg viewBox="0 0 330 170"><polygon points="12.0,150 34.0,132 56.0,150" fill="#3a6ea8" opacity="0.85"/><text x="34.0" y="163" font-size="10" fill="#1c2433" text-anchor="middle">高尾山</text><text x="34.0" y="128" font-size="10" fill="#5b6577" text-anchor="middle">599</text><polygon points="56.0,150 78.0,128 100.0,150" fill="#3a6ea8" opacity="0.85"/><text x="78.0" y="163" font-size="10" fill="#1c2433" text-anchor="middle">筑波山</text><text x="78.0" y="124" font-size="10" fill="#5b6577" text-anchor="middle">877</text><polygon points="100.0,150 122.0,113 144.0,150" fill="#3a6ea8" opacity="0.85"/><text x="122.0" y="163" font-size="10" fill="#1c2433" text-anchor="middle">谷川岳</text><text x="122.0" y="109" font-size="10" fill="#5b6577" text-anchor="middle">1,977</text><polygon points="144.0,150 166.0,89 188.0,150" fill="#c08a2d" opacity="0.85"/><text x="166.0" y="163" font-size="10" fill="#1c2433" text-anchor="middle">富士山</text><text x="166.0" y="85" font-size="10" fill="#5b6577" text-anchor="middle">3,776</text><polygon points="188.0,150 210.0,60 232.0,150" fill="#c08a2d" opacity="0.85"/><text x="210.0" y="163" font-size="10" fill="#1c2433" text-anchor="middle">キリマン…</text><text x="210.0" y="56" font-size="10" fill="#5b6577" text-anchor="middle">5,895</text><polygon points="232.0,150 254.0,46 276.0,150" fill="#c08a2d" opacity="0.85"/><text x="254.0" y="163" font-size="10" fill="#1c2433" text-anchor="middle">アコンカ…</text><text x="254.0" y="42" font-size="10" fill="#5b6577" text-anchor="middle">6,961</text><polygon points="276.0,150 298.0,20 320.0,150" fill="#e25141" opacity="0.85"/><text x="298.0" y="163" font-size="10" fill="#1c2433" text-anchor="middle">エベレス…</text><text x="298.0" y="16" font-size="10" fill="#5b6577" text-anchor="middle">8,849</text><path d="M30 40 Q150 10 300 6" stroke="#e25141" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/><text x="60" y="34" font-size="10" fill="#e25141">こなせる量が増えるほど高い山へ</text></svg>
+<div class="cap">最初は低山から。実力がつくと難しい山が解放される（数字は標高m）</div>
+</div>
+<div class="keypoint"><div class="mark">1</div><div><b>重さでポイント化</b><br>タスクにS・M・Lの重さを付けて数える。細かく分けて件数を水増しできない。</div></div>
+<div class="keypoint"><div class="mark">2</div><div><b>計画ボーナス</b><br>1日マップに置いてから撃破した分は加点。「意識して」こなしたことを評価する。</div></div>
+<div class="keypoint"><div class="mark">3</div><div><b>次の山は自動で提案</b><br>直近の実績から「少し上」を勧める。上がりすぎず、簡単すぎない挑戦が続く。</div></div>
+<div class="card note">登頂できなかった週もランクは下がらず、同じ山に再挑戦するだけ。回復クエストも一定数まではポイントに入る。</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">09 / 遠征</div>
+<h2>世界の山を旅する</h2>
+<p>日本から始まり、世界の名山へ。同じ難しさの山が各地に複数あり、毎週<em>どの国の山に登るかを選べる</em>ので、旅をしている感覚になります。</p>
+<table class="summary">
+<tr><th>段階</th><th>山の例（標高m）</th></tr>
+<tr><td>1 低山</td><td>高尾山 599／筑波山 877／六甲山 931</td></tr>
+<tr><td>2 中級</td><td>テーブルマウンテン 1,085（南ア）／ベン・ネビス 1,345（英）／大山 1,729／谷川岳 1,977</td></tr>
+<tr><td>3 上級</td><td>旭岳 2,291／オリンポス山 2,918（ギリシャ）／木曽駒ヶ岳 2,956／ツークシュピッツェ 2,962（独）</td></tr>
+<tr><td>4 3000m級</td><td>槍ヶ岳 3,180／北岳 3,193／富士山 3,776／玉山 3,952（台湾）</td></tr>
+<tr><td>5 4000〜5000m級</td><td>キナバル山 4,095（マレーシア）／マッターホルン 4,478／モンブラン 約4,800／キリマンジャロ 5,895</td></tr>
+<tr><td>6 6000m級</td><td>デナリ 6,190（米）／アコンカグア 6,961（アルゼンチン）</td></tr>
+<tr><td class="hi">7 8000m峰</td><td class="hi">K2 8,611／エベレスト 8,849</td></tr>
+</table>
+<div class="card note">完成版では日本百名山を含め、世界の山を100座以上収録する想定。標高などのデータは公的な情報で確かめてから入れる。</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">10 / 図鑑</div>
+<h2>見どころカード・地図・図鑑</h2>
+<p>合目やキャンプに着くたびに、その山の見どころカードが開きます。タスクをこなすほど<em>教養が増えていく</em>仕組みです。</p>
+<div class="phone">
+<div class="t">見どころカード · 富士山 8合目</div>
+<div style="margin:6px 0;font-size:13px;font-weight:700">お鉢巡り</div>
+<div>山頂の火口のふちを一周できる道。ゴールの山頂まであと少し。</div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+<svg width="30" height="30" viewBox="-20 -24 40 44"><line x1="0" y1="-16" x2="0" y2="-21" stroke="#7fd4ff" stroke-width="1.5"/><circle cx="0" cy="-22" r="2" fill="#ff4f7a"/><circle r="16" fill="#3a6ea8"/><rect x="-11" y="-6" width="22" height="11" rx="5.5" fill="#0d1220"/><circle cx="-4.5" cy="-0.5" r="2.3" fill="#7fd4ff"/><circle cx="4.5" cy="-0.5" r="2.3" fill="#7fd4ff"/></svg>
+<div style="background:#1b2440;border-radius:10px;padding:4px 8px">空気が薄いよ。ゆっくり行こう</div>
+</div>
+<div style="display:flex;gap:6px"><div class="btn" style="flex:1;padding:6px;font-size:11px;letter-spacing:.05em">もっと知る</div><div class="btn" style="flex:1;padding:6px;font-size:11px;letter-spacing:.05em;background:linear-gradient(90deg,#2bd47d,#00c2ff)">地図で見る</div></div>
+</div>
+<ol class="steps">
+<li><b>3行で読める</b>：地形・歴史・植物・名所を短く。開くかどうかは自由</li>
+<li><b>ドットがガイド役</b>：その場所にちなんだ一言を話す</li>
+<li><b>地図で見る</b>：ボタン1つでGoogleマップがその山の位置で開く。本物の風景写真・口コミ・ルートをすぐ見られる</li>
+<li><b>登頂演出</b>：「Google Earthで山頂から見る」で3Dの景色を眺め、達成感を高める</li>
+<li><b>山の図鑑</b>：登った山が地図にピンで残り、「百名山 制覇率」「訪れた国の数」が増えていく</li>
+</ol>
+<div class="card accent"><b>役割分担</b>：アプリは<em>ワクワク（イラスト・ドット・知識）</em>、本物の景色はGoogleマップ。</div>
+<table class="summary">
+<tr><th>方法</th><th>評価</th></tr>
+<tr><td class="hi">リンクで開く（採用）</td><td>APIキー不要・無料。各山の緯度経度を持つだけ</td></tr>
+<tr><td class="lo">アプリ内に地図を埋め込む</td><td>APIキーが必要（無料枠あり）。利用元サイトの制限設定が要る</td></tr>
+<tr><td class="lo">写真をアプリ内に表示</td><td>有料APIで規約も厳しい。MVPでは見送り</td></tr>
+</table>
+<div class="card note">カードの山の絵は自作のイラストやシルエットで描く。写真の権利の問題を避けられ、ネオン調のUIにもなじむ。</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">11 / キャラクター</div>
+<h2>相棒キャラ「ドット」</h2>
+<p>小さな球体ロボット。目の表情と体の動きだけで感情を伝えます。アプリが「道具」から<em>一緒に戦う相棒</em>に変わります。</p>
+<div class="svgwrap">
+<svg viewBox="0 0 320 150">
+<defs>
+<radialGradient id="db" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#8fb6e0"/><stop offset="1" stop-color="#3a6ea8"/></radialGradient>
+</defs>
+<!-- normal -->
+<g transform="translate(55,62)">
+<line x1="0" y1="-38" x2="0" y2="-50" stroke="#1c2433" stroke-width="2"/><circle cx="0" cy="-52" r="4" fill="#e25141"/>
+<circle r="36" fill="url(#db)"/>
+<rect x="-24" y="-14" width="48" height="24" rx="12" fill="#1c2433"/>
+<circle cx="-10" cy="-2" r="5" fill="#7fd4ff"/><circle cx="10" cy="-2" r="5" fill="#7fd4ff"/>
+<ellipse cx="0" cy="50" rx="22" ry="4" fill="#dde3ec"/>
+</g>
+<text x="55" y="138" font-size="11" fill="#5b6577" text-anchor="middle">ふだん</text>
+<!-- happy -->
+<g transform="translate(160,52)">
+<line x1="0" y1="-38" x2="0" y2="-50" stroke="#1c2433" stroke-width="2"/><circle cx="0" cy="-52" r="4" fill="#c08a2d"/>
+<circle r="36" fill="url(#db)"/>
+<rect x="-24" y="-14" width="48" height="24" rx="12" fill="#1c2433"/>
+<path d="M-15 0 Q-10 -8 -5 0" stroke="#ffd36b" stroke-width="3" fill="none"/><path d="M5 0 Q10 -8 15 0" stroke="#ffd36b" stroke-width="3" fill="none"/>
+<path d="M-48 -20 l6 4 M48 -20 l-6 4 M-44 4 l7 0 M44 4 l-7 0" stroke="#c08a2d" stroke-width="2"/>
+<ellipse cx="0" cy="60" rx="16" ry="3" fill="#dde3ec"/>
+</g>
+<text x="160" y="138" font-size="11" fill="#5b6577" text-anchor="middle">撃破！</text>
+<!-- sweat -->
+<g transform="translate(265,62)">
+<line x1="0" y1="-38" x2="0" y2="-50" stroke="#1c2433" stroke-width="2"/><circle cx="0" cy="-52" r="4" fill="#e25141"/>
+<circle r="36" fill="url(#db)"/>
+<rect x="-24" y="-14" width="48" height="24" rx="12" fill="#1c2433"/>
+<rect x="-15" y="-3" width="10" height="4" rx="2" fill="#7fd4ff"/><rect x="5" y="-3" width="10" height="4" rx="2" fill="#7fd4ff"/>
+<path d="M30 -26 q5 8 0 12 q-5 -4 0 -12z" fill="#7fd4ff"/>
+<ellipse cx="0" cy="50" rx="22" ry="4" fill="#dde3ec"/>
+</g>
+<text x="265" y="138" font-size="11" fill="#5b6577" text-anchor="middle">延長戦</text>
+</svg>
+<div class="cap">表情は目（バイザー）だけで切り替え。動きを作りやすい</div>
+</div>
+<div class="keypoint"><div class="mark">1</div><div><b>成長する</b><br>レベルアップでパーツが増える（アンテナ→翼→オーラ）。育てた分だけ愛着がわく。</div></div>
+<div class="keypoint"><div class="mark">2</div><div><b>UIに溶け込む</b><br>球体とネオンの光だけで描けるので、ダークなゲームUIと一体になる。</div></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">12 / キャラクター</div>
+<h2>ドットの反応</h2>
+<table class="summary">
+<tr><th>場面</th><th>動き</th><th>セリフ例</th></tr>
+<tr><td>朝</td><td>起動・伸び</td><td>「今日の敵は3体。いけるね」</td></tr>
+<tr><td>START</td><td>身構える</td><td>「まず2分だけ！」</td></tr>
+<tr><td>残り3分</td><td>そわそわ</td><td>「あと少し、追い込もう」</td></tr>
+<tr><td class="hi">撃破</td><td>ジャンプ</td><td>「1体撃破！」</td></tr>
+<tr><td class="hi">コンボ</td><td>光る・巨大化</td><td>「×3！止まらない！」</td></tr>
+<tr><td>延長戦</td><td>汗を拭く</td><td>「大丈夫、倒しきろう」</td></tr>
+<tr><td>休息日</td><td>寝ている</td><td>「今日は充電日」</td></tr>
+<tr><td>数日ぶり</td><td>駆け寄る</td><td>「おかえり！1体だけやろう」</td></tr>
+</table>
+<div class="card accent"><b>4つの原則</b><br>
+<b>責めない</b>：休んだ日に罪悪感をあおらない<br>
+<b>邪魔しない</b>：セリフは1行・2秒で消え、操作をふさがない<br>
+<b>飽きさせない</b>：場面ごとに複数のセリフをランダムに出す<br>
+<b>静かにできる</b>：音声・セリフはOFFにできる</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">13 / デザイン</div>
+<h2>画面イメージ</h2>
+<div class="phone">
+<div class="t">LV.12 · 槍ヶ岳 2,240m / 3,180m</div>
+<div class="q done"><span>メール返信</span><span>✓</span></div>
+<div class="q done"><span>資料レビュー</span><span>✓</span></div>
+<div class="q"><span>週報を書く</span><span style="color:#ffb347">⏱ 12:34</span></div>
+<div class="hp"><i></i></div>
+<div style="margin-top:6px">COMBO <span class="combo">×3</span> · 残り 2体</div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+<svg width="34" height="34" viewBox="-20 -24 40 44"><line x1="0" y1="-16" x2="0" y2="-21" stroke="#7fd4ff" stroke-width="1.5"/><circle cx="0" cy="-22" r="2" fill="#ff4f7a"/><circle r="16" fill="#3a6ea8"/><rect x="-11" y="-6" width="22" height="11" rx="5.5" fill="#0d1220"/><circle cx="-4.5" cy="-0.5" r="2.3" fill="#7fd4ff"/><circle cx="4.5" cy="-0.5" r="2.3" fill="#7fd4ff"/></svg>
+<div style="background:#1b2440;border-radius:10px;padding:4px 8px">あと少し、追い込もう</div>
+</div>
+<div class="btn">START</div>
+</div>
+<p>ダーク背景にネオンのアクセント、大きな数字、ゲーム風のリザルト画面。主要ボタンは下部に置き、<em>片手で完結</em>させます。効果音・振動はOFFにもできます。</p>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">14 / リスク</div>
+<h2>失敗しやすい点と対策</h2>
+<table class="summary">
+<tr><th>よくある失敗</th><th>対策</th></tr>
+<tr><td class="lo">ゲーム要素が増えて入力が面倒になる</td><td class="hi">入力の手間は最小のまま固定</td></tr>
+<tr><td class="lo">ポイント稼ぎが目的化する</td><td class="hi">見る指標は「撃破数」と「着手までの時間」の2つだけ</td></tr>
+<tr><td class="lo">連続記録が途切れて離脱</td><td class="hi">休息チケットで保護</td></tr>
+<tr><td class="lo">制限時間がプレッシャーになる</td><td class="hi">超過しても減点なし。タイムアタックは任意</td></tr>
+<tr><td class="lo">タスクを細かく分けて件数を水増し</td><td class="hi">S・M・Lの重さでポイント化</td></tr>
+<tr><td class="lo">忙しい週に登頂できず意欲が落ちる</td><td class="hi">ランクは下がらず再挑戦するだけ</td></tr>
+<tr><td class="lo">1日を全部埋めて疲れる</td><td class="hi">「余白」もブロックとして置け、計画どおりと扱う</td></tr>
+<tr><td class="lo">キャラが説教くさい・うるさい</td><td class="hi">責めないセリフだけ。1行・2秒・OFF可</td></tr>
+</table>
+<div class="card accent">ゲーム化は<em>手段</em>。演出がタスクより目立ったら削る。</div>
+</div>
+</section>
+
+<section class="slide">
+<div class="inner">
+<div class="pg">15 / まとめ</div>
+<h2>MVPと次の一手</h2>
+<table class="summary">
+<tr><th>段階</th><th>内容</th></tr>
+<tr><td class="hi">MVP</td><td>1つのHTMLで作るPWA（オフライン動作・端末内保存）、GitHub Pagesで公開。登録／目標タイム付きSTART・撃破／コンボ・XP／リザルト／連続記録／ドット（基本の表情とセリフ）／1日マップ（予定の配置と実績の自動記録）／HP／週の山（日本の山10座ほど＋見どころカード＋Googleマップへのリンク）</td></tr>
+<tr><td>Phase 2</td><td>世界の山100座以上と山の図鑑、ドットの成長パーツ、タイムアタック、週ボス、統計ダッシュボード（意図した時間の割合・着手時間・見積り精度の推移）</td></tr>
+</table>
+<div class="card">
+<b>持ち帰る視点</b>
+<div class="keypoint"><div class="mark">1</div><div>敵は作業量ではなく「着手の重さ」</div></div>
+<div class="keypoint"><div class="mark">2</div><div>操作は2ボタン、判断はアプリに任せる</div></div>
+<div class="keypoint"><div class="mark">3</div><div>制限時間は報酬で効かせ、罰にしない</div></div>
+<div class="keypoint"><div class="mark">4</div><div>1日を時間で見える化し、「意図した時間」を増やす</div></div>
+<div class="keypoint"><div class="mark">5</div><div>週の撃破量が標高に。成長するほど世界の高い山へ旅する</div></div>
+<div class="keypoint"><div class="mark">6</div><div>相棒ドットが手応えを増幅し、愛着で続ける</div></div>
+<div class="keypoint"><div class="mark">7</div><div>休憩も回復クエスト。責めない・休める設計で長く続ける</div></div>
+</div>
+</div>
+</section>
+
+<!-- /SLIDES -->
+</div>
+<nav>
+<button id="prev">前へ</button>
+<div class="dots" id="dots"></div>
+<button id="next">次へ</button>
+</nav>
+<script>
+(function(){
+var s=[].slice.call(document.querySelectorAll('.slide')),i=0,d=document.getElementById('dots');
+s.forEach(function(){d.appendChild(document.createElement('span'))});
+var dots=[].slice.call(d.children),p=document.getElementById('prev'),n=document.getElementById('next');
+function go(k){i=Math.max(0,Math.min(s.length-1,k));s.forEach(function(e,j){e.classList.toggle('on',j===i)});dots.forEach(function(e,j){e.classList.toggle('on',j===i)});p.disabled=i===0;n.disabled=i===s.length-1;s[i].scrollTop=0}
+p.onclick=function(){go(i-1)};n.onclick=function(){go(i+1)};
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+var x0=null,y0=null;
+document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(dx<0?i+1:i-1);x0=null},{passive:true});
+go(0);
+})();
+</script>
+</body>
+</html>

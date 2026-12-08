@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ヒビノボリ テスト</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0b1026; color: #eef2ff; margin: 0; padding: 16px; }
+  h1 { font-size: 18px; }
+  .sum { font-size: 20px; font-weight: 800; margin: 8px 0 16px; }
+  .ok { color: #2bd47d; } .ng { color: #ff4f7a; }
+  li { list-style: none; padding: 4px 0; border-bottom: 1px solid #2a3554; font-size: 14px; }
+  .file { color: #6f7aa3; font-size: 12px; }
+  pre { white-space: pre-wrap; color: #ffb347; font-size: 12px; margin: 4px 0 0 16px; }
+</style>
+</head>
+<body>
+<h1>ヒビノボリ テスト</h1>
+<div id="sum" class="sum">実行中…</div>
+<ul id="list"></ul>
+<script type="module">
+  import { run } from './harness.js';
+  // テストファイルを足したらここに追加する（機能ごとに1ファイル）
+  const FILES = [
+    './core.test.js',
+    './quest.test.js',
+    './battle.test.js',
+    './daymap.test.js',
+    './hp.test.js',
+    './result.test.js',
+    './mountain.test.js',
+    './cards.test.js',
+    './dot.test.js',
+  ];
+  const results = await run(FILES);
+  const list = document.getElementById('list');
+  for (const r of results) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="${r.ok ? 'ok' : 'ng'}">${r.ok ? '✔' : '✘'}</span> ${r.name} <span class="file">${r.file}</span>`;
+    if (!r.ok) { const pre = document.createElement('pre'); pre.textContent = r.err?.stack || String(r.err); li.appendChild(pre); }
+    list.appendChild(li);
+  }
+  const ng = results.filter((r) => !r.ok).length;
+  const sum = document.getElementById('sum');
+  sum.className = 'sum ' + (ng ? 'ng' : 'ok');
+  sum.textContent = ng ? `${ng} 件失敗 / ${results.length} 件` : `すべて成功（${results.length} 件）`;
+  window.__TEST_RESULT__ = { total: results.length, failed: ng };
+</script>
+</body>
+</html>

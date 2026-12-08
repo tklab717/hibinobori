@@ -1,0 +1,57 @@
+// ゲームバランスの数値（契約）。機能側に数字を直書きせず、ここを参照する。
+// 変更したら docs/decisions.md に記録する。
+
+// タスクの重さ
+export const WEIGHTS = ['S', 'M', 'L'];
+export const POINTS = { S: 1, M: 2, L: 4 };          // 週の山のポイント
+export const XP = { S: 10, M: 25, L: 50 };            // 経験値
+export const DEFAULT_ESTIMATE = { S: 10, M: 25, L: 50 }; // 見積り未入力時の既定（分）
+
+// バトル
+export const IN_TIME_MULT = 2;          // 目標タイム内の撃破でXP倍率
+export const PLAN_BONUS = 1;            // 1日マップに配置してから撃破したら加点（ポイント）
+export const JAB_MIN = 2;               // 「2分だけ」ジャブ
+export const TARGET_CHOICES = [5, 15, 25, 45]; // 目標タイムの候補（分）
+export const TENSION_MIN = 3;           // 残り何分で緊張演出
+export const COMBO_WINDOW_MIN = 20;     // 撃破から何分以内の次STARTでコンボ継続
+export function comboMult(count) {      // コンボ倍率（最大2倍）
+  return Math.min(1 + Math.max(0, count - 1) * 0.1, 2);
+}
+
+// レベル
+export function xpForLevel(level) {     // そのレベルから次へ上がるのに必要な累計XP
+  return Math.round(100 * level * (1 + (level - 1) * 0.15));
+}
+export function dailyCap(level) {       // 1日のクエスト上限（Lv1は3件、最大8件）
+  return Math.min(3 + Math.floor((level - 1) / 3), 8);
+}
+
+// HP
+export const HP_MAX = 100;
+export const HP_COST = { S: 5, M: 10, L: 20 };
+export const HP_REST = 15;
+export const HP_MEAL = 10;
+export const SLEEP_GOAL_H = 7;
+export const HP_MAX_PENALTY = 10;       // 睡眠不足の翌日、上限をどれだけ下げるか（減点ではない）
+
+// 週の山
+export const CAMPS = [0.2, 0.4, 0.6, 0.8, 1.0];  // キャンプの位置（割合）。最後が山頂
+export const WEEK_TARGET = { 1: 10, 2: 15, 3: 20, 4: 25, 5: 32, 6: 40, 7: 50 }; // 段階ごとの週目標ポイント
+export const RECOVERY_POINT_CAP = 5;    // 回復クエストが週の山に入る上限ポイント
+// 直近の週ポイントから次の段階を提案（少し上。下がらない）
+export function suggestTier(currentTier, lastWeekPoints) {
+  const t = currentTier || 1;
+  if (lastWeekPoints >= (WEEK_TARGET[t] || 0)) return Math.min(t + 1, 7);
+  return t;
+}
+
+// リザルト
+export function rankOf(intendedRatio) { // S/A/B のみ（Cは作らない）
+  if (intendedRatio >= 0.8) return 'S';
+  if (intendedRatio >= 0.6) return 'A';
+  return 'B';
+}
+export const REST_TICKETS_PER_WEEK = 1;
+
+// ドット
+export const DOT_LINE_MS = 2000;
