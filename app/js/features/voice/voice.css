@@ -1,0 +1,17 @@
+/* F11 ドットの声：左下の「🔊 残り」ボタン（ドットの反対側。タブの上） */
+.vc-ask {
+  position: fixed; left: var(--sp-3); z-index: 2;
+  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + var(--sp-3));
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pill);
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--neon-cyan);
+  box-shadow: var(--glow); font-size: var(--fs-s); font-weight: 700;
+}
+.vc-ask[hidden] { display: none; }
+.vc-ask:active { transform: scale(.96); }
+.vc-ask-icon { font-size: var(--fs-m); line-height: 1; }
+.vc-ask.talking .vc-ask-icon { animation: vc-wave .9s ease-out 2; }
+@keyframes vc-wave {
+  0% { transform: scale(1); } 30% { transform: scale(1.25); } 100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .vc-ask.talking .vc-ask-icon { animation: none; } }

@@ -45,6 +45,7 @@ hibinobori/
     │       ├─ mountain/     F06 週の山
     │       ├─ cards/        F07 見どころカード・地図リンク
     │       ├─ dot/          F08 相棒キャラ「ドット」
+    │       ├─ voice/        F11 ドットの声（音声のお知らせ）
     │       └─ settings/     F09 設定・データの書き出し／読み込み
     └─ tests/
         ├─ run.html          テストランナー（ブラウザで開く）
@@ -120,6 +121,8 @@ export function init({ store, bus, router, time, config, ui }) {
 | `mountain:camp` | F06 mountain | `{ mountainId, campIndex }`（0始まり。0〜3＝キャンプ1〜4。山頂は summit のみ） | cards, dot |
 | `mountain:summit` | F06 mountain | `{ mountainId, weekKey }` | cards, dot |
 | `dot:say` | だれでも | `{ text, mood?, ms? }` | dot |
+
+（F11 voice は新しいイベントを出さない。`task:started`・`task:defeated`・`task:paused`・`task:retreated`・`level:up`・`settings:changed`・`app:ready` を購読し、時刻の知らせに合わせて `dot:say` を出す）
 | `settings:changed` | F09 settings | `{ key, value }`（設定画面でスイッチを切り替えたとき。保存は済んでいる） | （今は購読なし。store を見ればよい） |
 | `app:ready` | main.js | `{}` | 全機能 |
 

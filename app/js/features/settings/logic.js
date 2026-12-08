@@ -9,7 +9,8 @@ export const TOGGLES = [
   { key: 'sound', label: '効果音', note: '撃破・コンボ・登頂の音', def: true },
   { key: 'haptics', label: '振動', note: '撃破したときの手応え（対応端末のみ）', def: true },
   { key: 'dotLines', label: 'ドットのセリフ', note: 'OFFでも表情は変わります', def: true },
-  { key: 'stackKeepAwake', label: '修行中も画面を点けたまま', note: 'OFFでも時間は正しく積まれます', def: false },
+  { key: 'voice', label: 'ドットの声', note: 'クエスト中に「あと1分」などを声で知らせる（アプリを開いている間）', def: true },
+  { key: 'stackKeepAwake', label: '修行中も画面を点けたまま', note: 'ドットの声がONなら常に点けたまま。OFFでも時間は正しく積まれます', def: false },
 ];
 
 export function toggleValue(settings, key) {

@@ -14,7 +14,7 @@
   days:     { [dateKey]: Day },        // 'YYYY-MM-DD'
   weeks:    { [weekKey]: Week },       // 'YYYY-Www'
   mountains: { currentId: string|null, climbed: ClimbRecord[] },
-  settings: { sound: true, haptics: true, dotLines: true }  // F10：stackKeepAwake?（修行中も画面を点けたまま。未定義＝OFF）
+  settings: { sound: true, haptics: true, dotLines: true }  // F10：stackKeepAwake?（修行中も画面を点けたまま。未定義＝OFF）  F11：voice?（ドットの声。未定義＝ON）
 }
 ```
 

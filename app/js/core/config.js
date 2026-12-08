@@ -73,3 +73,13 @@ export const REST_GOAL_MIN = 30;         // 1日の休憩の目安（分）。�
 
 // ドット
 export const DOT_LINE_MS = 2000;
+
+// ドットの声（F11：音声のお知らせ。アプリを開いている間だけ）
+export const VOICE_HALF_MIN_TARGET = 10;    // 目標がこの分以上なら「半分きたよ」
+export const VOICE_FIVE_MIN_TARGET = 15;    // この分以上なら「あと5分」
+export const VOICE_ONE_MIN_TARGET = 3;      // この分以上なら「あと1分」（2分ジャブは終了だけ）
+export const VOICE_STACK_GOAL5_MIN_TARGET = 30; // 修行の目標がこの分以上なら「目標まであと5分」
+export const VOICE_OVERTIME_MIN = [5, 15, 30];  // 延長戦で声をかける経過分（責めない。区切りの提案だけ）
+export const VOICE_STALE_SEC = 60;          // 画面に戻ったとき、これより前に過ぎた知らせは読まない
+export const VOICE_RATE = 1.05;             // 話す速さ
+export const VOICE_PITCH = 1.3;             // 声の高さ（小さなロボットらしく少し高め）
