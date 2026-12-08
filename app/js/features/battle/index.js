@@ -9,6 +9,7 @@ import {
   activeTask, startBattle, defeat, retreat, extendTarget, battleClock, fmtClock, levelProgress,
 } from './logic.js';
 import { renderBattle } from './ui.js';
+import { createWakeLock } from './wakelock.js';
 
 function loadCss() {
   if (document.querySelector('link[data-feature="battle"]')) return;
@@ -129,6 +130,12 @@ export function init(ctx) {
     }
   }
   store.subscribe(renderHeader);
+
+  // ---------- 戦闘中は画面をスリープさせない ----------
+  const wake = createWakeLock();
+  const syncWake = () => wake.set(!!activeTask(store.get()));
+  store.subscribe(syncWake);
+  bus.on('app:ready', syncWake);
 
   // ---------- 毎秒：延長戦・緊張演出・表示更新 ----------
   function everySecond() {

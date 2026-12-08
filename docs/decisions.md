@@ -35,3 +35,10 @@
 - 症状：iPhoneのホーム画面アイコンが「ヒ」の1文字（iOSの代わりアイコン）になる
 - 原因：manifest の icons にSVGが入っていると、iOSはPNGも含めてアイコンを使わず頭文字アイコンにする（WebKit Bug 256429）
 - 対応：manifest の icons はPNG（180/192/512）だけにする。SVGはブラウザのタブ用（index.html の link rel="icon"）にだけ使う。CACHE_VERSION v4
+
+## 2026-12-08 クエスト（戦闘）中は画面をスリープさせない
+- 症状：iPhoneでクエスト（戦闘）中に画面がスリープしてしまう
+- 対応：`features/battle/wakelock.js` を追加。戦闘中のタスクがある間だけ Screen Wake Lock API で画面を点けたままにし、撃破・撤退で解除
+- 画面が隠れるとOSがロックを外すので、表示に戻ったとき・画面をタップしたときに取り直す
+- Wake Lock が使えない（iOS 18.4 未満のホーム画面アプリなど）・失敗したときは、見えない無音動画（data URI、外部ファイルなし）のループ再生で代用
+- `sw.js` の ASSETS に wakelock.js を追加、CACHE_VERSION v5

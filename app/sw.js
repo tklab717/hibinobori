@@ -1,6 +1,6 @@
 // Service Worker（オフライン対応）。
 // ファイルを足したら ASSETS に追加し、CACHE_VERSION を上げる（F09 で最終確認）。
-const CACHE_VERSION = 'hibinobori-v4';
+const CACHE_VERSION = 'hibinobori-v5';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './css/tokens.css', './css/base.css',
@@ -9,7 +9,7 @@ const ASSETS = [
   './js/main.js',
   './js/core/store.js', './js/core/bus.js', './js/core/time.js', './js/core/router.js',
   './js/core/config.js', './js/core/ui.js',
-  './js/features/quest/index.js', './js/features/battle/index.js', './js/features/daymap/index.js',
+  './js/features/quest/index.js', './js/features/battle/index.js', './js/features/battle/wakelock.js', './js/features/daymap/index.js',
   './js/features/hp/index.js', './js/features/result/index.js', './js/features/mountain/index.js',
   './js/features/cards/index.js', './js/features/dot/index.js',
 ];
