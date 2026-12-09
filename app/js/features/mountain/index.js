@@ -143,6 +143,7 @@ export async function init({ store, bus, router, time, config, ui }) {
   // ---------- 画面 #/mountain ----------
   let choosing = false;   // 「山を変える」を開いているか
   let choosingNext = false; // 登頂後の「次の山を選ぶ」を開いているか
+  let nextTab = null;       // 次の山を選ぶときに見ている段階（null＝おすすめの段階）
 
   function draw(el) {
     el.innerHTML = '';
@@ -154,15 +155,17 @@ export async function init({ store, bus, router, time, config, ui }) {
       return;
     }
     if (week?.summitedAt && choosingNext) {
-      const tier = nextTierOf(week, mountains);
       const rec = nextMountainOf(st, week, mountains);
+      const tiers = [...new Set(mountains.map((m) => m.tier || 1))].sort((a, b) => a - b);
+      const tier = nextTab ?? nextTierOf(week, mountains);
       renderChooser(el, {
-        h, state: st, tier, reason: 'next',
+        h, state: st, tier, reason: 'next', tiers, excludeId: week.mountainId,
+        onTier: (t) => { nextTab = t; draw(el); },
         lastName: mountainOf(week.mountainId)?.name || '',
         currentId: null, recommendedId: rec?.id, mountains, config,
         carry: Math.max(0, week.points - week.targetPoints),
-        onPick: (id) => { choosingNext = false; goNext(id); draw(el); },
-        onCancel: () => { choosingNext = false; draw(el); },
+        onPick: (id) => { choosingNext = false; nextTab = null; goNext(id); draw(el); },
+        onCancel: () => { choosingNext = false; nextTab = null; draw(el); },
       });
       return;
     }
@@ -195,7 +198,7 @@ export async function init({ store, bus, router, time, config, ui }) {
       onChange: () => { choosing = true; draw(el); },
       nextMountain: week.summitedAt ? nextMountainOf(st, week, mountains) : null,
       onNext: (id) => { goNext(id); },
-      onChooseNext: () => { choosingNext = true; draw(el); },
+      onChooseNext: () => { choosingNext = true; nextTab = null; draw(el); },
     });
   }
 
@@ -204,6 +207,7 @@ export async function init({ store, bus, router, time, config, ui }) {
     render(el) {
       choosing = false;
       choosingNext = false;
+      nextTab = null;
       sync();
       draw(el);
       let queued = false;

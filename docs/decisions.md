@@ -131,3 +131,4 @@
 - Week に任意の `leg`・`basePoints`・`weekPoints` を追加。`points`・`campsReached`・`summitedAt` は今の山のものなので、week:progress・F07 カード・翌週の段階提案は無改修で動く。ClimbRecord に `leg` を追加（同じ週の2座目も登頂記録に残す）
 - 新しいイベントは足していない（次の山へ進んだときは dot:say と week:progress を出す）
 - sw.js の CACHE_VERSION を v8
+- 追記（12/10）：次の山は段階のタブでどの段階からも選べるように変更（おすすめはひとつ上の段階）。目標ポイントは選んだ山の段階のもの。いま登頂した山は選べない。登頂演出のワンタップは引き続きおすすめの山

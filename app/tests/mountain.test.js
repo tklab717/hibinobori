@@ -215,7 +215,7 @@ test('F06: 登頂したら同じ週のうちに次の山へ（段階が一つ上
   assert.throws(() => advanceMountain(defaultState(), W50, null, opts));          // 週の記録なし
   assert.equal(nextTierOf(s.weeks[W50], MOUNTAINS), 2);
   assert.equal(nextMountainOf(s, s.weeks[W50], MOUNTAINS).id, 'daisen');
-  assert.throws(() => advanceMountain(s, W50, 'tsukuba', opts));                  // 同じ段階は選べない
+  assert.throws(() => advanceMountain(s, W50, 'takao', opts));                    // いま登頂した山は選べない
   advanceMountain(s, W50, null, opts);
   const r = syncWeek(s, W50, sync);
   const w = s.weeks[W50];
@@ -258,4 +258,21 @@ test('F06: 次の山で未登頂のまま週が終わったら、翌週は同じ
   assert.equal(sug.tier, 2);
   assert.equal(sug.reason, 'again');
   assert.equal(defaultMountain(s, '2026-W51', opts).id, 'daisen');
+});
+
+test('F06: 次の山はどの段階からも選べる（目標はその山の段階のもの）', () => {
+  const mk = () => {
+    const s = stateWith(...Array.from({ length: 3 }, () => done({ weight: 'L' })));
+    chooseMountain(s, W50, 'takao', opts);
+    syncWeek(s, W50, sync);
+    return s;
+  };
+  const a = mk();
+  advanceMountain(a, W50, 'tsukuba', opts);          // 同じ段階
+  syncWeek(a, W50, sync);
+  assert.equal(a.weeks[W50].targetPoints, config.WEEK_TARGET[1]);
+  assert.equal(a.weeks[W50].points, 2);
+  const b = mk();
+  advanceMountain(b, W50, 'fuji', opts);             // 一気に上の段階
+  assert.equal(b.weeks[W50].targetPoints, config.WEEK_TARGET[4]);
 });
