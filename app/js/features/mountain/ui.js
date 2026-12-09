@@ -121,7 +121,7 @@ export function renderWeek(el, { h, state, week, tally, mountain, mountains, con
         h('span', { class: 'mt-next-kicker' }, `NEXT ・ 段階${nextTierOf(week, mountains)} ${TIER_NAMES[nextTierOf(week, mountains)] || ''}`),
         h('span', { class: 'mt-next-name' }, `▲ ${nextMountain.name} へ登る`),
         h('span', { class: 'mt-next-meta num' }, `${fmt(nextMountain.elevation)} m ・ ${nextMountain.region || ''}`)),
-      h('button', { class: 'btn mt-change', onclick: onChooseNext }, '⇄ 次の山をほかから選ぶ')) : null,
+      h('button', { class: 'btn mt-change', onclick: onChooseNext }, '⇄ 次の山をほかの段階・山から選ぶ')) : null,
     !summited ? h('button', { class: 'btn mt-change', onclick: onChange }, '⇄ 同じ段階の別の山にする') : null,
     log,
   ));
@@ -132,12 +132,12 @@ const REASON = {
   up: (t, last) => `先週は${last}に登頂！ひとつ上の山へ進もう（目標 ${t}pt）`,
   again: (t, last) => `先週の${last}にもう一度挑めます。同じ段階のほかの山も選べます（目標 ${t}pt）`,
   keep: (t) => `同じ段階の山を旅しよう（目標 ${t}pt）`,
-  next: (t, last, carry) => `${last}を制覇！このまま次の山へ（目標 ${t}pt${carry ? `・${carry}pt 持ち越し` : ''}）`,
+  next: (t, last, carry) => `${last}を制覇！好きな段階の山を選んで、このまま次へ（目標 ${t}pt${carry ? `・${carry}pt 持ち越し` : ''}）`,
 };
 
 // 山を選ぶ画面
-export function renderChooser(el, { h, state, tier, reason, lastName, currentId, recommendedId, mountains, config, onPick, onCancel, carry = 0 }) {
-  const list = mountainsOfTier(mountains, tier);
+export function renderChooser(el, { h, state, tier, reason, lastName, currentId, recommendedId, mountains, config, onPick, onCancel, carry = 0, tiers = null, onTier = null, excludeId = null }) {
+  const list = mountainsOfTier(mountains, tier).filter((m) => m.id !== excludeId);
   const climbed = new Set((state.mountains.climbed || []).map((c) => c.mountainId));
   const target = config.WEEK_TARGET[tier];
   const cards = list.map((m) => {
@@ -159,6 +159,9 @@ export function renderChooser(el, { h, state, tier, reason, lastName, currentId,
     h('div', { class: 'mt-kicker' }, `段階${tier} ${TIER_NAMES[tier] || ''}`),
     h('div', { class: 'mt-name' }, reason === 'next' ? '次の山を選ぼう' : onCancel ? '山を変える' : '今週の山を選ぼう'),
     h('p', { class: 'muted mt-reason' }, (REASON[reason] || REASON.keep)(target, lastName, carry)),
+    tiers && onTier ? h('div', { class: 'mt-tiers', role: 'tablist' }, tiers.map((t) =>
+      h('button', { class: 'mt-tier' + (t === tier ? ' on' : ''), role: 'tab', 'aria-selected': String(t === tier), onclick: () => onTier(t) },
+        h('b', { class: 'num' }, t), h('small', {}, TIER_NAMES[t] || '')))) : null,
     h('div', { class: 'mt-picks' }, cards),
     onCancel ? h('button', { class: 'btn mt-change', onclick: onCancel }, 'やめる') : null,
   ));

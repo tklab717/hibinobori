@@ -107,3 +107,11 @@
 @keyframes mt-next-pulse { 0%, 100% { box-shadow: var(--glow); } 50% { box-shadow: 0 0 28px rgba(122, 92, 255, .55); } }
 .mt-fx-btn.sub { background: transparent; border: 1px solid var(--line); color: var(--text-2); margin-top: var(--sp-2); }
 @media (prefers-reduced-motion: reduce) { .mt-next-btn { animation: none; } }
+
+/* 次の山を選ぶ：段階のタブ */
+.mt-tiers { display: flex; gap: var(--sp-2); overflow-x: auto; padding-bottom: var(--sp-1); margin-bottom: var(--sp-3); }
+.mt-tier { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; min-width: 64px;
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--line); color: var(--text-2); }
+.mt-tier b { font-size: var(--fs-l); color: var(--text); }
+.mt-tier small { font-size: var(--fs-xs); white-space: nowrap; }
+.mt-tier.on { border-color: var(--neon-cyan); box-shadow: var(--glow); color: var(--neon-cyan); }

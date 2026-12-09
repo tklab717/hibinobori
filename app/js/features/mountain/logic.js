@@ -193,17 +193,18 @@ export function nextMountainOf(state, week, mountains) {
 /**
  * 登頂した週に、次の山へ進む（下書きを書き換える）。
  * 目標を超えた分のポイントは次の山へ持ち越す（basePoints を前の山の目標ぶん進める）。
- * mountainId を省くとおすすめの山。選べるのは次の段階の山だけ。
+ * mountainId を省くとおすすめの山（ひとつ上の段階）。どの段階の山でも選べる（いま登頂した山は除く）。
+ * 目標ポイントは選んだ山の段階のもの。
  */
 export function advanceMountain(draft, weekKey, mountainId, { mountains, config }) {
   const week = draft.weeks[weekKey];
   if (!week?.summitedAt) throw new Error('登頂してから次の山へ進めます');
-  const tier = nextTierOf(week, mountains);
   const m = mountainId
     ? (mountains || []).find((x) => x.id === mountainId)
     : nextMountainOf(draft, week, mountains);
   if (!m) throw new Error('山が見つかりません');
-  if (m.tier !== tier) throw new Error('次の段階の山ではありません');
+  if (m.id === week.mountainId) throw new Error('いま登頂した山です');
+  const tier = m.tier || 1;
   week.basePoints = (week.basePoints || 0) + week.targetPoints;
   week.leg = (week.leg || 1) + 1;
   week.mountainId = m.id;
