@@ -172,7 +172,7 @@ test('F06: 週の切り替え — 新しい週は0ptから、先週の記録は�
   assert.equal(s.weeks[W49].points, 12);
   const w = ensureWeek(s, W50, opts);
   assert.equal(w.mountainId, 'daisen');              // 登頂したので一段上・まだ登っていない山
-  assert.equal(w.targetPoints, config.WEEK_TARGET[2]);
+  assert.equal(w.targetPoints, config.mountainTarget(2, 1));
   syncWeek(s, W50, sync);
   assert.equal(s.weeks[W50].points, 0);
   assert.equal(s.weeks[W49].points, 12);
@@ -188,7 +188,7 @@ test('F06: 山を選べるのはその週の段階だけ。途中で同じ段階
   syncWeek(s, W50, sync);
   assert.equal(s.weeks[W50].mountainId, 'tsukuba');
   assert.equal(s.weeks[W50].points, 2);
-  assert.equal(s.weeks[W50].targetPoints, config.WEEK_TARGET[1]);
+  assert.equal(s.weeks[W50].targetPoints, config.mountainTarget(1, 1));
 });
 
 test('F06: 週の残り日数', () => {
@@ -221,7 +221,7 @@ test('F06: 登頂したら同じ週のうちに次の山へ（段階が一つ上
   const w = s.weeks[W50];
   assert.equal(w.mountainId, 'daisen');
   assert.equal(w.leg, 2);
-  assert.equal(w.targetPoints, config.WEEK_TARGET[2]);
+  assert.equal(w.targetPoints, config.mountainTarget(2, 1));
   assert.equal(w.basePoints, 10);
   assert.equal(w.points, 2);              // 12 - 10 を持ち越し
   assert.equal(w.weekPoints, 12);
@@ -237,8 +237,8 @@ test('F06: 2座目も登頂でき、登頂記録が2座ぶん残る', () => {
   syncWeek(s, W50, sync);
   advanceMountain(s, W50, 'tanigawa', opts);
   syncWeek(s, W50, sync);
-  // 2 + 4×4 = 18pt ≥ 15pt
-  for (let i = 0; i < 4; i++) { const t = done({ weight: 'L' }); s.tasks[t.id] = t; }
+  // 2 + 4×6 = 26pt ≥ 必要pt（Lv1の段階2）
+  for (let i = 0; i < 6; i++) { const t = done({ weight: 'L' }); s.tasks[t.id] = t; }
   const r = syncWeek(s, W50, sync);
   assert.equal(r.summited, true);
   assert.deepEqual(s.mountains.climbed.map((c) => c.mountainId), ['takao', 'tanigawa']);
@@ -270,9 +270,42 @@ test('F06: 次の山はどの段階からも選べる（目標はその山の段
   const a = mk();
   advanceMountain(a, W50, 'tsukuba', opts);          // 同じ段階
   syncWeek(a, W50, sync);
-  assert.equal(a.weeks[W50].targetPoints, config.WEEK_TARGET[1]);
+  assert.equal(a.weeks[W50].targetPoints, config.mountainTarget(1, 1));
   assert.equal(a.weeks[W50].points, 2);
   const b = mk();
   advanceMountain(b, W50, 'fuji', opts);             // 一気に上の段階
-  assert.equal(b.weeks[W50].targetPoints, config.WEEK_TARGET[4]);
+  assert.equal(b.weeks[W50].targetPoints, config.mountainTarget(4, 1));
+});
+
+test('F06: 山の必要pt — レベルが低いと高い山は多く、レベルが上がると少なく', () => {
+  assert.equal(config.mountainTarget(1, 1), 10);            // ちょうどいい段階は基準どおり
+  assert.ok(config.mountainTarget(4, 1) > config.WEEK_TARGET[4] * 2);   // Lv1で3000m級は2倍以上
+  assert.ok(config.mountainTarget(4, 10) === config.WEEK_TARGET[4]);    // Lv10なら基準どおり
+  assert.ok(config.mountainTarget(1, 10) < config.WEEK_TARGET[1]);      // 低山はさらに楽に
+  for (const t of [1, 2, 3, 4]) {                                       // レベルが上がるほど必要ptは減る（増えない）
+    for (let lv = 1; lv < 30; lv++) assert.ok(config.mountainTarget(t, lv + 1) <= config.mountainTarget(t, lv), `段階${t} Lv${lv}`);
+  }
+  assert.ok(config.mountainTarget(1, 99) >= config.TARGET_MIN);
+  assert.equal(config.difficultyOf(1, 1).key, 'fit');
+  assert.equal(config.difficultyOf(4, 1).key, 'steep');
+  assert.equal(config.difficultyOf(1, 10).key, 'easy');
+});
+
+test('F06: 山を選んだときのレベルで必要ptが決まり、途中でレベルが上がっても変わらない', () => {
+  const s = stateWith();
+  s.player.level = 10;
+  chooseMountain(s, W50, 'takao', opts);
+  assert.equal(s.weeks[W50].targetPoints, config.mountainTarget(1, 10));
+  s.player.level = 20;
+  syncWeek(s, W50, sync);
+  assert.equal(s.weeks[W50].targetPoints, config.mountainTarget(1, 10));
+});
+
+test('F06: 次の山の必要ptもレベルで決まる', () => {
+  const s = stateWith(...Array.from({ length: 3 }, () => done({ weight: 'L' })));
+  chooseMountain(s, W50, 'takao', opts);
+  syncWeek(s, W50, sync);
+  s.player.level = 1;
+  advanceMountain(s, W50, 'fuji', opts);
+  assert.equal(s.weeks[W50].targetPoints, config.mountainTarget(4, 1));
 });
