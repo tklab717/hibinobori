@@ -54,6 +54,32 @@ export const NAP_MAX_H = 3;             // これ未満の睡眠は仮眠＝休�
 export const CAMPS = [0.2, 0.4, 0.6, 0.8, 1.0];  // キャンプの位置（割合）。最後が山頂
 export const WEEK_TARGET = { 1: 10, 2: 15, 3: 20, 4: 25, 5: 32, 6: 40, 7: 50 }; // 段階ごとの週目標ポイント
 export const RECOVERY_POINT_CAP = 5;    // 回復クエストが週の山に入る上限ポイント
+// 山の難しさ：レベルに合った段階より高い山ほど、必要ポイントが増える。レベルが上がるほど少ないptで登れる
+export const LEVELS_PER_TIER = 3;   // レベル3つごとに「ちょうどいい段階」が一つ上がる（Lv1〜3＝段階1、Lv4〜6＝段階2…）
+export const HARD_STEP = 0.5;       // ちょうどいい段階より1段上ごとに 必要pt +50%
+export const EASY_STEP = 0.15;      // 1段下ごとに 必要pt −15%
+export const TARGET_MULT_MIN = 0.5; // 倍率の下限
+export const TARGET_MULT_MAX = 4;   // 倍率の上限
+export const TARGET_MIN = 3;        // 必要ptの最小
+export function levelTier(level) {  // レベルに合った段階（小数。Lv2→1.33）
+  return 1 + (Math.max(1, level || 1) - 1) / LEVELS_PER_TIER;
+}
+export function targetMult(tier, level) {
+  const gap = tier - levelTier(level);
+  const m = gap > 0 ? 1 + HARD_STEP * gap : 1 + EASY_STEP * gap;
+  return Math.max(TARGET_MULT_MIN, Math.min(TARGET_MULT_MAX, m));
+}
+export function mountainTarget(tier, level) { // その段階の山に登るのに必要なpt
+  return Math.max(TARGET_MIN, Math.round((WEEK_TARGET[tier] || WEEK_TARGET[1]) * targetMult(tier, level)));
+}
+export function difficultyOf(tier, level) {   // 表示用の難しさ
+  const gap = tier - levelTier(level);
+  if (gap <= -1) return { key: 'easy', label: '楽々' };
+  if (gap < 0.5) return { key: 'fit', label: '適正' };
+  if (gap < 1.5) return { key: 'hard', label: 'きつい' };
+  return { key: 'steep', label: '険しい' };
+}
+
 // 直近の週ポイントから次の段階を提案（少し上。下がらない）
 export function suggestTier(currentTier, lastWeekPoints) {
   const t = currentTier || 1;

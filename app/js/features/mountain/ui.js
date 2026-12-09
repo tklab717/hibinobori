@@ -139,7 +139,9 @@ const REASON = {
 export function renderChooser(el, { h, state, tier, reason, lastName, currentId, recommendedId, mountains, config, onPick, onCancel, carry = 0, tiers = null, onTier = null, excludeId = null }) {
   const list = mountainsOfTier(mountains, tier).filter((m) => m.id !== excludeId);
   const climbed = new Set((state.mountains.climbed || []).map((c) => c.mountainId));
-  const target = config.WEEK_TARGET[tier];
+  const level = state.player?.level || 1;
+  const target = config.mountainTarget ? config.mountainTarget(tier, level) : config.WEEK_TARGET[tier];
+  const diff = config.difficultyOf ? config.difficultyOf(tier, level) : null;
   const cards = list.map((m) => {
     const art = h('div', { class: 'mt-pick-art' });
     art.innerHTML = mountainSvg(m, { mini: true });
@@ -153,15 +155,21 @@ export function renderChooser(el, { h, state, tier, reason, lastName, currentId,
       h('div', { class: 'mt-pick-body' },
         h('div', { class: 'mt-pick-badges' }, badges),
         h('div', { class: 'mt-pick-name' }, m.name),
-        h('div', { class: 'mt-pick-meta muted' }, h('b', { class: 'num' }, `${fmt(m.elevation)} m`), ` ・ ${m.region}`)));
+        h('div', { class: 'mt-pick-meta muted' }, h('b', { class: 'num' }, `${fmt(m.elevation)} m`), ` ・ ${m.region}`),
+        h('div', { class: 'mt-pick-need' }, '必要 ', h('b', { class: 'num' }, `${target}pt`))));
   });
   el.append(h('div', { class: 'mt mt-chooser' },
     h('div', { class: 'mt-kicker' }, `段階${tier} ${TIER_NAMES[tier] || ''}`),
     h('div', { class: 'mt-name' }, reason === 'next' ? '次の山を選ぼう' : onCancel ? '山を変える' : '今週の山を選ぼう'),
     h('p', { class: 'muted mt-reason' }, (REASON[reason] || REASON.keep)(target, lastName, carry)),
+    diff ? h('div', { class: `mt-diff ${diff.key}` },
+      h('span', { class: 'mt-diff-tag' }, diff.label),
+      h('span', {}, `Lv${level} でこの段階は 必要 `, h('b', { class: 'num' }, `${target}pt`),
+        diff.key === 'steep' || diff.key === 'hard' ? '（レベルが上がると少ないptで登れる）' : '')) : null,
     tiers && onTier ? h('div', { class: 'mt-tiers', role: 'tablist' }, tiers.map((t) =>
       h('button', { class: 'mt-tier' + (t === tier ? ' on' : ''), role: 'tab', 'aria-selected': String(t === tier), onclick: () => onTier(t) },
-        h('b', { class: 'num' }, t), h('small', {}, TIER_NAMES[t] || '')))) : null,
+        h('b', { class: 'num' }, t), h('small', {}, TIER_NAMES[t] || ''),
+        config.mountainTarget ? h('small', { class: 'num mt-tier-pt' }, `${config.mountainTarget(t, level)}pt`) : null))) : null,
     h('div', { class: 'mt-picks' }, cards),
     onCancel ? h('button', { class: 'btn mt-change', onclick: onCancel }, 'やめる') : null,
   ));

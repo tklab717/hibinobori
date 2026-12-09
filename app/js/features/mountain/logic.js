@@ -36,6 +36,12 @@ export function weekTally(state, weekKey, { config, weekKeyOf }) {
   return { quest, planBonus, recoveryRaw, recoveryPoints, defeated, recovered, points: quest + planBonus + recoveryPoints };
 }
 
+// その段階の山の必要pt（いまのレベルで決まる。選んだ時点の値を週の記録に固定する）
+export function targetFor(tier, state, config) {
+  const level = state?.player?.level || 1;
+  return config.mountainTarget ? config.mountainTarget(tier, level) : config.WEEK_TARGET[tier];
+}
+
 // 進み具合（0〜1）
 export function progressRatio(points, targetPoints) {
   if (!targetPoints) return 0;
@@ -86,7 +92,8 @@ export function suggestWeekTier(state, weekKey, { mountains, config }) {
   if (!last) return { tier: 1, reason: 'first', last: null };
   const lm = (mountains || []).find((m) => m.id === last.mountainId);
   const lastTier = lm?.tier || 1;
-  const raw = config.suggestTier(lastTier, last.points || 0);
+  // 必要ptはレベルで変わるので、登頂したかどうかで判断する
+  const raw = config.suggestTier(lastTier, last.summitedAt ? Infinity : 0);
   const tier = Math.max(1, Math.min(raw, maxTier(mountains)));
   let reason = 'keep';
   if (tier > lastTier) reason = 'up';
@@ -122,7 +129,7 @@ export function chooseMountain(draft, weekKey, mountainId, { mountains, config }
     existing.mountainId = m.id;
   } else {
     draft.weeks[weekKey] = {
-      weekKey, mountainId: m.id, targetPoints: config.WEEK_TARGET[tier],
+      weekKey, mountainId: m.id, targetPoints: targetFor(tier, draft, config),
       points: 0, campsReached: 0, summitedAt: null, recoveryPoints: 0,
     };
   }
@@ -208,7 +215,7 @@ export function advanceMountain(draft, weekKey, mountainId, { mountains, config 
   week.basePoints = (week.basePoints || 0) + week.targetPoints;
   week.leg = (week.leg || 1) + 1;
   week.mountainId = m.id;
-  week.targetPoints = config.WEEK_TARGET[tier];
+  week.targetPoints = targetFor(tier, draft, config);
   week.points = 0;
   week.campsReached = 0;
   week.summitedAt = null;

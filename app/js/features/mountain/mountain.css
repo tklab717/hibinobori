@@ -115,3 +115,16 @@
 .mt-tier b { font-size: var(--fs-l); color: var(--text); }
 .mt-tier small { font-size: var(--fs-xs); white-space: nowrap; }
 .mt-tier.on { border-color: var(--neon-cyan); box-shadow: var(--glow); color: var(--neon-cyan); }
+
+/* 山の難しさ（レベルとの差） */
+.mt-diff { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; font-size: var(--fs-s); color: var(--text-2);
+  margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--line); }
+.mt-diff b { color: var(--text); }
+.mt-diff-tag { font-weight: 800; font-size: var(--fs-xs); padding: 2px var(--sp-2); border-radius: var(--r-pill); border: 1px solid currentColor; }
+.mt-diff.easy .mt-diff-tag { color: var(--ok); }
+.mt-diff.fit .mt-diff-tag { color: var(--neon-cyan); }
+.mt-diff.hard .mt-diff-tag { color: var(--warn); }
+.mt-diff.steep .mt-diff-tag { color: var(--hot); }
+.mt-pick-need { font-size: var(--fs-xs); color: var(--text-2); margin-top: 2px; }
+.mt-pick-need b { color: var(--gold); }
+.mt-tier-pt { color: var(--gold); }
