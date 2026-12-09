@@ -153,8 +153,11 @@ export function syncWeek(draft, weekKey, { config, weekKeyOf, now }) {
   const tally = weekTally(draft, weekKey, { config, weekKeyOf });
   const camps = config.CAMPS;
   const before = { points: week.points, campsReached: week.campsReached || 0 };
-  const reached = campsReachedOf(tally.points, week.targetPoints, camps);
-  week.points = tally.points;
+  // 同じ週の2座目以降は、前の山までに使ったポイント（basePoints）を引いた分が今の山の進み
+  const legPoints = Math.max(0, tally.points - (week.basePoints || 0));
+  const reached = campsReachedOf(legPoints, week.targetPoints, camps);
+  week.points = legPoints;
+  week.weekPoints = tally.points;
   week.recoveryPoints = tally.recoveryPoints;
   week.campsReached = reached;
   const newCamps = [];
@@ -163,12 +166,53 @@ export function syncWeek(draft, weekKey, { config, weekKeyOf, now }) {
   if (reached >= camps.length && !week.summitedAt) {
     week.summitedAt = (now || new Date()).toISOString();
     draft.mountains.climbed = draft.mountains.climbed || [];
-    if (!draft.mountains.climbed.some((c) => c.weekKey === weekKey)) {
-      draft.mountains.climbed.push({ mountainId: week.mountainId, weekKey, summitedAt: week.summitedAt });
+    const leg = week.leg || 1;
+    if (!draft.mountains.climbed.some((c) => c.weekKey === weekKey && (c.leg || 1) === leg)) {
+      draft.mountains.climbed.push({ mountainId: week.mountainId, weekKey, summitedAt: week.summitedAt, leg });
     }
     summited = true;
   }
   return { week, tally, changed: before.points !== week.points, newCamps, summited };
+}
+
+// ---------- 登頂したら、同じ週のうちに次の山へ ----------
+
+// 次の山の段階（ひとつ上。収録のいちばん上で止まる）
+export function nextTierOf(week, mountains) {
+  return Math.min(tierOfWeek(week, mountains) + 1, maxTier(mountains));
+}
+
+// 次の山のおすすめ（次の段階で、まだ登っていない山。なければその段階の最初の山）
+export function nextMountainOf(state, week, mountains) {
+  const list = mountainsOfTier(mountains, nextTierOf(week, mountains));
+  if (!list.length) return null;
+  const climbed = new Set((state.mountains?.climbed || []).map((c) => c.mountainId));
+  return list.find((m) => !climbed.has(m.id) && m.id !== week.mountainId) || list.find((m) => m.id !== week.mountainId) || list[0];
+}
+
+/**
+ * 登頂した週に、次の山へ進む（下書きを書き換える）。
+ * 目標を超えた分のポイントは次の山へ持ち越す（basePoints を前の山の目標ぶん進める）。
+ * mountainId を省くとおすすめの山。選べるのは次の段階の山だけ。
+ */
+export function advanceMountain(draft, weekKey, mountainId, { mountains, config }) {
+  const week = draft.weeks[weekKey];
+  if (!week?.summitedAt) throw new Error('登頂してから次の山へ進めます');
+  const tier = nextTierOf(week, mountains);
+  const m = mountainId
+    ? (mountains || []).find((x) => x.id === mountainId)
+    : nextMountainOf(draft, week, mountains);
+  if (!m) throw new Error('山が見つかりません');
+  if (m.tier !== tier) throw new Error('次の段階の山ではありません');
+  week.basePoints = (week.basePoints || 0) + week.targetPoints;
+  week.leg = (week.leg || 1) + 1;
+  week.mountainId = m.id;
+  week.targetPoints = config.WEEK_TARGET[tier];
+  week.points = 0;
+  week.campsReached = 0;
+  week.summitedAt = null;
+  draft.mountains.currentId = m.id;
+  return week;
 }
 
 // 週の残り日数（今日を含む。日曜なら1）

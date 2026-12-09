@@ -8,6 +8,7 @@
 import {
   syncWeek, ensureWeek, chooseMountain, suggestWeekTier, defaultMountain,
   weekTally, campsReachedOf, altitudeOf, tierOfWeek, campName,
+  advanceMountain, nextTierOf, nextMountainOf,
 } from './logic.js';
 import { renderWeek, renderChooser, summitFx } from './ui.js';
 
@@ -50,8 +51,9 @@ export async function init({ store, bus, router, time, config, ui }) {
     if (cur) {
       // 変化がなければ保存しない（画面の描き直しを増やさない）
       const t = weekTally(st, key, { config, weekKeyOf: time.weekKey });
-      const reached = campsReachedOf(t.points, cur.targetPoints, config.CAMPS);
-      const same = t.points === cur.points && t.recoveryPoints === cur.recoveryPoints
+      const legPoints = Math.max(0, t.points - (cur.basePoints || 0));
+      const reached = campsReachedOf(legPoints, cur.targetPoints, config.CAMPS);
+      const same = legPoints === cur.points && t.recoveryPoints === cur.recoveryPoints
         && reached === cur.campsReached && (reached < config.CAMPS.length || cur.summitedAt);
       if (same) { if (forceProgress) emitProgress(cur); return; }
     }
@@ -76,6 +78,31 @@ export async function init({ store, bus, router, time, config, ui }) {
     }
   }
 
+  // ---------- 次の山へ（登頂した週のうちに続けて登る） ----------
+  function goNext(mountainId) {
+    const key = weekKeyNow();
+    let res;
+    store.update((d) => {
+      advanceMountain(d, key, mountainId, opts);
+      res = syncWeek(d, key, { config, weekKeyOf: time.weekKey, now: time.now() });
+    });
+    const week = store.get().weeks[key];
+    const m = mountainOf(week.mountainId);
+    ui.vibrate(20);
+    ui.sound('start');
+    const carry = week.points;
+    bus.emit('dot:say', {
+      text: carry > 0 ? `次は${m.name}！${carry}pt 持ち越して出発！` : `次は${m.name}へ。いこう！`,
+      mood: 'guide',
+    });
+    emitProgress(week);
+    res?.newCamps.forEach((i) => bus.emit('mountain:camp', { mountainId: week.mountainId, campIndex: i }));
+    if (res?.summited) {
+      bus.emit('mountain:summit', { mountainId: week.mountainId, weekKey: key });
+      celebrate(week.mountainId);
+    }
+  }
+
   function emitProgress(week) {
     const m = mountainOf(week.mountainId);
     bus.emit('week:progress', {
@@ -94,10 +121,17 @@ export async function init({ store, bus, router, time, config, ui }) {
       ui.sound('summit');
       ui.vibrate([40, 60, 40, 60, 160]);
       const close = () => { fx.classList.add('out'); setTimeout(() => fx.remove(), 450); };
-      const fx = summitFx({ h, mountain: m, onView: () => { close(); router.go('mountain'); } });
+      const st = store.get();
+      const week = st.weeks[weekKeyNow()];
+      const next = week?.summitedAt ? nextMountainOf(st, week, mountains) : null;
+      const fx = summitFx({
+        h, mountain: m, next,
+        onView: () => { close(); router.go('mountain'); },
+        onNext: next ? () => { close(); goNext(next.id); router.go('mountain'); } : null,
+      });
       fx.addEventListener('click', close);
       overlay.appendChild(fx);
-      setTimeout(close, 6000);
+      setTimeout(() => { if (fx.isConnected) close(); }, 8000);
     }, 1700);
   }
 
@@ -108,6 +142,7 @@ export async function init({ store, bus, router, time, config, ui }) {
 
   // ---------- 画面 #/mountain ----------
   let choosing = false;   // 「山を変える」を開いているか
+  let choosingNext = false; // 登頂後の「次の山を選ぶ」を開いているか
 
   function draw(el) {
     el.innerHTML = '';
@@ -116,6 +151,19 @@ export async function init({ store, bus, router, time, config, ui }) {
     const week = st.weeks[key];
     if (!mountains.length) {
       el.append(h('p', { class: 'empty' }, '山のデータを読み込めませんでした'));
+      return;
+    }
+    if (week?.summitedAt && choosingNext) {
+      const tier = nextTierOf(week, mountains);
+      const rec = nextMountainOf(st, week, mountains);
+      renderChooser(el, {
+        h, state: st, tier, reason: 'next',
+        lastName: mountainOf(week.mountainId)?.name || '',
+        currentId: null, recommendedId: rec?.id, mountains, config,
+        carry: Math.max(0, week.points - week.targetPoints),
+        onPick: (id) => { choosingNext = false; goNext(id); draw(el); },
+        onCancel: () => { choosingNext = false; draw(el); },
+      });
       return;
     }
     if (!week || choosing) {
@@ -145,6 +193,9 @@ export async function init({ store, bus, router, time, config, ui }) {
       h, state: st, week, mountain: m, mountains, config, now: time.now(),
       tally: weekTally(st, key, { config, weekKeyOf: time.weekKey }),
       onChange: () => { choosing = true; draw(el); },
+      nextMountain: week.summitedAt ? nextMountainOf(st, week, mountains) : null,
+      onNext: (id) => { goNext(id); },
+      onChooseNext: () => { choosingNext = true; draw(el); },
     });
   }
 
@@ -152,11 +203,12 @@ export async function init({ store, bus, router, time, config, ui }) {
     title: '山', icon: '▲', order: 30,
     render(el) {
       choosing = false;
+      choosingNext = false;
       sync();
       draw(el);
       let queued = false;
       const off = store.subscribe(() => {
-        if (queued || choosing) return;
+        if (queued || choosing || choosingNext) return;
         queued = true;
         requestAnimationFrame(() => { queued = false; draw(el); });
       });

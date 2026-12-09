@@ -7,6 +7,7 @@ import {
   taskPoints, weekTally, altitudeOf, progressRatio, campsReachedOf, nextGoal,
   suggestWeekTier, defaultMountain, chooseMountain, ensureWeek, syncWeek, daysLeftInWeek,
   mountainShape, pointAt, polyUntil, campName,
+  advanceMountain, nextMountainOf, nextTierOf,
 } from '../js/features/mountain/logic.js';
 
 const MOUNTAINS = [
@@ -205,4 +206,56 @@ test('F06: 山の絵 — 同じ山は同じ形、登山道はふもとから山�
   assert.deepEqual(p1, a.trail[a.trail.length - 1]);
   const half = polyUntil(a.trail, 0.5);
   assert.deepEqual(half[half.length - 1], pointAt(a.trail, 0.5));
+});
+
+test('F06: 登頂したら同じ週のうちに次の山へ（段階が一つ上・超過分は持ち越し）', () => {
+  const s = stateWith(...Array.from({ length: 3 }, () => done({ weight: 'L' })));   // 12pt
+  chooseMountain(s, W50, 'takao', opts);
+  syncWeek(s, W50, sync);
+  assert.throws(() => advanceMountain(defaultState(), W50, null, opts));          // 週の記録なし
+  assert.equal(nextTierOf(s.weeks[W50], MOUNTAINS), 2);
+  assert.equal(nextMountainOf(s, s.weeks[W50], MOUNTAINS).id, 'daisen');
+  assert.throws(() => advanceMountain(s, W50, 'tsukuba', opts));                  // 同じ段階は選べない
+  advanceMountain(s, W50, null, opts);
+  const r = syncWeek(s, W50, sync);
+  const w = s.weeks[W50];
+  assert.equal(w.mountainId, 'daisen');
+  assert.equal(w.leg, 2);
+  assert.equal(w.targetPoints, config.WEEK_TARGET[2]);
+  assert.equal(w.basePoints, 10);
+  assert.equal(w.points, 2);              // 12 - 10 を持ち越し
+  assert.equal(w.weekPoints, 12);
+  assert.equal(w.summitedAt, null);
+  assert.equal(r.summited, false);
+  assert.equal(s.mountains.currentId, 'daisen');
+  assert.equal(s.mountains.climbed.length, 1);
+});
+
+test('F06: 2座目も登頂でき、登頂記録が2座ぶん残る', () => {
+  const s = stateWith(...Array.from({ length: 3 }, () => done({ weight: 'L' })));
+  chooseMountain(s, W50, 'takao', opts);
+  syncWeek(s, W50, sync);
+  advanceMountain(s, W50, 'tanigawa', opts);
+  syncWeek(s, W50, sync);
+  // 2 + 4×4 = 18pt ≥ 15pt
+  for (let i = 0; i < 4; i++) { const t = done({ weight: 'L' }); s.tasks[t.id] = t; }
+  const r = syncWeek(s, W50, sync);
+  assert.equal(r.summited, true);
+  assert.deepEqual(s.mountains.climbed.map((c) => c.mountainId), ['takao', 'tanigawa']);
+  assert.deepEqual(s.mountains.climbed.map((c) => c.leg), [1, 2]);
+  // 翌週は最後の山（段階2）を登頂したので段階3以上（収録のある段階にそろう）
+  const sug = suggestWeekTier(s, '2026-W51', opts);
+  assert.equal(sug.reason, 'up');
+});
+
+test('F06: 次の山で未登頂のまま週が終わったら、翌週は同じ山に再挑戦', () => {
+  const s = stateWith(...Array.from({ length: 3 }, () => done({ weight: 'L' })));
+  chooseMountain(s, W50, 'takao', opts);
+  syncWeek(s, W50, sync);
+  advanceMountain(s, W50, 'daisen', opts);
+  syncWeek(s, W50, sync);
+  const sug = suggestWeekTier(s, '2026-W51', opts);
+  assert.equal(sug.tier, 2);
+  assert.equal(sug.reason, 'again');
+  assert.equal(defaultMountain(s, '2026-W51', opts).id, 'daisen');
 });
