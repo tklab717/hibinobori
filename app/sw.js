@@ -1,7 +1,7 @@
 // Service Worker（オフライン対応）。
 // ファイルを足したら ASSETS に追加し、CACHE_VERSION を上げる。
 // 一覧は tests/sw.test.js が実ファイルと照らし合わせて確認する（docs/release.md の手順も参照）。
-const CACHE_VERSION = 'hibinobori-v7';
+const CACHE_VERSION = 'hibinobori-v8';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './css/base.css', './css/tokens.css',

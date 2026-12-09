@@ -96,3 +96,14 @@
 @keyframes mt-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes mt-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .mt-fx-rays, .mt-dot-bob, .mt-star, .mt-flag.on path { animation: none; } }
+
+/* 登頂後：次の山へ */
+.mt-go-next { display: flex; flex-direction: column; gap: var(--sp-2); }
+.mt-next-btn { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: var(--sp-3) var(--sp-4); letter-spacing: .04em; animation: mt-next-pulse 2.2s ease-in-out infinite; }
+.mt-next-kicker { font-size: var(--fs-xs); letter-spacing: .2em; opacity: .85; }
+.mt-next-name { font-size: var(--fs-l); font-weight: 800; }
+.mt-next-meta { font-size: var(--fs-xs); opacity: .85; }
+@keyframes mt-next-pulse { 0%, 100% { box-shadow: var(--glow); } 50% { box-shadow: 0 0 28px rgba(122, 92, 255, .55); } }
+.mt-fx-btn.sub { background: transparent; border: 1px solid var(--line); color: var(--text-2); margin-top: var(--sp-2); }
+@media (prefers-reduced-motion: reduce) { .mt-next-btn { animation: none; } }

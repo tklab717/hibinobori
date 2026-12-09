@@ -94,9 +94,15 @@
   points: 0, campsReached: 0, summitedAt: null, recoveryPoints: 0 }
 ```
 
+同じ週に登頂して次の山へ進んだとき（F06・2026-12-09 追加。未定義なら1座目として扱う。移行は不要）：
+- `leg`：その週の何座目か（未定義＝1）
+- `basePoints`：前の山までに使った週ポイント（未定義＝0）。`points` は「週ポイント − basePoints」＝今の山の進み
+- `weekPoints`：その週の合計ポイント
+- `mountainId`・`targetPoints`・`campsReached`・`summitedAt` は今登っている山のもの。前の山の登頂は `mountains.climbed` に残る
+
 ## ClimbRecord
 ```js
-{ mountainId: 'takao', weekKey: '2026-W49', summitedAt: ISO文字列 }
+{ mountainId: 'takao', weekKey: '2026-W49', summitedAt: ISO文字列, leg?: 1 }   // leg：その週の何座目か（未定義＝1）
 ```
 
 ## 山データ（静的：`app/data/mountains.json`）
