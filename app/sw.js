@@ -1,7 +1,7 @@
 // Service Worker（オフライン対応）。
 // ファイルを足したら ASSETS に追加し、CACHE_VERSION を上げる。
 // 一覧は tests/sw.test.js が実ファイルと照らし合わせて確認する（docs/release.md の手順も参照）。
-const CACHE_VERSION = 'hibinobori-v8';
+const CACHE_VERSION = 'hibinobori-v9';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './css/base.css', './css/tokens.css',
@@ -33,17 +33,21 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// ネット優先、つながらないときだけキャッシュ（更新がすぐ届くように）。
-// 取れたものはキャッシュに入れて、オフライン時に使う。
+// キャッシュ優先で即表示し、裏でネットから取り直してキャッシュを更新する（stale-while-revalidate）。
+// 起動のたびにネットを待たないので速い。更新は「次に開いたとき」に反映される。
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request).then((res) => {
-      if (res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE_VERSION).then((c) => c.put(e.request, copy));
+    caches.open(CACHE_VERSION).then((c) => c.match(e.request, { ignoreSearch: true }).then((cached) => {
+      const fresh = fetch(e.request).then((res) => {
+        if (res.ok) c.put(e.request, res.clone());
+        return res;
+      }).catch(() => cached);
+      if (cached) {
+        e.waitUntil(fresh.catch(() => {}));
+        return cached;
       }
-      return res;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true }))
+      return fresh;
+    }))
   );
 });

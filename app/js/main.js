@@ -32,11 +32,17 @@ async function boot() {
   ui.bindSettings(() => store.get().settings);
   const ctx = { store, bus, router, time, config, ui };
 
+  // 読み込みは全機能を同時に始める（順番待ちをなくして起動を速くする）。init は従来どおり FEATURES の順
   // 1つの機能が壊れても他は動くようにする
-  for (const [name, load] of FEATURES) {
+  const loading = FEATURES.map(([name, load]) => load().catch((e) => {
+    console.error(`[main] 機能「${name}」の読み込みに失敗`, e);
+    return null;
+  }));
+  for (let i = 0; i < FEATURES.length; i++) {
+    const name = FEATURES[i][0];
     try {
-      const mod = await load();
-      await mod.init?.(ctx);
+      const mod = await loading[i];
+      await mod?.init?.(ctx);
     } catch (e) {
       console.error(`[main] 機能「${name}」の初期化に失敗`, e);
     }
@@ -55,7 +61,7 @@ async function boot() {
 }
 
 // 起動画面（index.html の #splash）。最低限の時間だけ見せてからフェードで消す
-const SPLASH_MIN_MS = 700;
+const SPLASH_MIN_MS = 250;
 const bootAt = performance.now();
 function hideSplash() {
   const el = document.getElementById('splash');
@@ -63,7 +69,7 @@ function hideSplash() {
   const wait = Math.max(0, SPLASH_MIN_MS - (performance.now() - bootAt));
   setTimeout(() => {
     el.classList.add('out');
-    setTimeout(() => el.remove(), 500);
+    setTimeout(() => el.remove(), 250);
   }, wait);
 }
 
