@@ -74,7 +74,7 @@ export function suggestTargets(state, task, config) {
 
 // F10：修行の目標の候補。recommended は登録時の目標（estimateMin）
 export function suggestStackTargets(task, config) {
-  const goal = task.estimateMin > 0 ? task.estimateMin : config.STACK_CHOICES[0];
+  const goal = task.estimateMin > 0 ? task.estimateMin : config.STACK_DEFAULT_MIN;
   const choices = [...new Set([...config.STACK_CHOICES, goal])].sort((a, b) => a - b);
   return { choices, recommended: goal };
 }
@@ -97,7 +97,7 @@ export function startBattle(draft, taskId, { now, config, targetMin }) {
   delete t.pausedAt;
   // 再開のときは、目標タイムの指定がなければ前の目標をそのまま使う
   if (!(resumed && !targetMin && t.targetMin)) {
-    const fallback = isStack(t) ? (t.estimateMin || config.STACK_CHOICES[0]) : (config.DEFAULT_ESTIMATE[t.weight] || 15);
+    const fallback = isStack(t) ? (t.estimateMin || config.STACK_DEFAULT_MIN) : (config.DEFAULT_ESTIMATE[t.weight] || 15);
     t.targetMin = Math.max(1, Math.round(targetMin || fallback));
   }
   t.planned = !!(t.planned || t.plannedStart); // 1日マップに置いてから着手したら計画ボーナス

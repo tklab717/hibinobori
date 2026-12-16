@@ -17,7 +17,7 @@ export function makeTask(input, { now = new Date(), config, idFn = makeId } = {}
   const kind = input.kind === 'recovery' ? 'recovery' : 'quest';
   const stack = kind === 'quest' && input.mode === 'stack';
   let est = Number(input.estimateMin);
-  if (stack && !(est > 0)) est = config.STACK_CHOICES[0];
+  if (stack && !(est > 0)) est = config.STACK_DEFAULT_MIN;
   const task = {
     id: idFn('t'),
     title,

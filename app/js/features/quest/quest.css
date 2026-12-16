@@ -128,3 +128,6 @@
 .qp-erow .qp-stk-hint { flex-basis: auto; }
 .qp-badge.stk { color: var(--gold); font-size: var(--fs-m); }
 .qp-tag.stk { color: var(--gold); }
+/* 修行の目標は候補が6つ。狭い画面でもはみ出さないよう詰めて、入らなければ折り返す */
+.qp-seg-stk { flex-wrap: wrap; max-width: 100%; }
+.qp-seg-stk button { padding: 0 var(--sp-2); }

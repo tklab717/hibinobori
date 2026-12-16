@@ -21,7 +21,7 @@ export function mountQuestPanel(el, { date } = {}) {
 
   // 入力中の状態（保存しない）
   // mode: 'sprint'（討伐）/'stack'（修行）。auto＝タイトルからの自動提案で修行にしている。touched＝手で切り替えた（以後は提案しない）
-  const draft = { weight: 'M', kind: 'quest', recoveryKind: 'rest', mode: 'sprint', stackMin: config.STACK_CHOICES[1], auto: false, touched: false };
+  const draft = { weight: 'M', kind: 'quest', recoveryKind: 'rest', mode: 'sprint', stackMin: config.STACK_NEW_DEFAULT_MIN, auto: false, touched: false };
   let editingId = null;
   let pendingTitle = null; // 上限確認待ちのタイトル
 

@@ -49,7 +49,9 @@ test('F10: ふつうのタスク・短い時間は提案しない（討伐のま
 });
 
 test('F10: nearestStackChoice', () => {
-  assert.equal(nearestStackChoice(10, config), 30);
+  assert.equal(nearestStackChoice(5, config), 10);
+  assert.equal(nearestStackChoice(10, config), 10);
+  assert.equal(nearestStackChoice(20, config), 15);
   assert.equal(nearestStackChoice(75, config), 90);
   assert.equal(nearestStackChoice(500, config), 120);
 });
@@ -79,8 +81,8 @@ test('F10: 編集で討伐⇔修行を切り替えられる', () => {
   const id = Object.keys(s.tasks)[0];
   updateTask(s, id, { mode: 'stack' }, config);
   assert.equal(s.tasks[id].mode, 'stack');
-  assert.equal(s.tasks[id].estimateMin, 30);
-  assert.equal(s.tasks[id].targetMin, 30);
+  assert.equal(s.tasks[id].estimateMin, 15); // 見積り15分はそのまま15分の修行に
+  assert.equal(s.tasks[id].targetMin, 15);
   updateTask(s, id, { estimateMin: 90 }, config);
   assert.equal(s.tasks[id].weight, 'L');
   assert.equal(s.tasks[id].targetMin, 90);

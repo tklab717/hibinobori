@@ -54,7 +54,7 @@ Task {
 - `task:defeated` に `mode`・`stackedMin` を**追加**（既存項目の形は変えない）
 
 ## config に追加
-`STACK_CHOICES = [30, 60, 90, 120]`、`STACK_MILESTONE_MIN = 15`、
+`STACK_CHOICES = [10, 15, 30, 60, 90, 120]`、`STACK_MILESTONE_MIN = 15`、
 `STACK_WEIGHT_BY_MIN = { S: 20, M: 50 }`、`STACK_OVERFLOW_CAP = 0.5`、`STACK_KEYWORDS = [...]`
 
 ## 担当範囲
