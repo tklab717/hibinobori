@@ -62,6 +62,7 @@ export function renderSkills(el, ctx) {
 
   function render() {
     if (sheetOpen) return;
+    if (!config.SKILL_RANKS) { root.innerHTML = ''; root.append(h('p', { class: 'empty' }, 'アプリの更新が途中です。⚙ の「最新版に更新する」をもう一度押してください')); return; }
     root.innerHTML = '';
     const s = store.get();
     const skill = detailId ? s.skills?.[detailId] : null;
@@ -235,6 +236,10 @@ export function renderSkills(el, ctx) {
 
   // ---------- 登録・編集シート ----------
   function openSheet(skill) {
+    if (!Array.isArray(config.SKILL_COLORS)) {
+      ui.toast('アプリの更新が途中です。⚙ の「最新版に更新する」をもう一度押してください');
+      return;
+    }
     sheetOpen = true;
     const s = store.get();
     const f = {

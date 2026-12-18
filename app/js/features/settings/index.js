@@ -45,11 +45,21 @@ export function init({ store, bus, router, ui }) {
 
   async function updateApp() {
     ui.toast('最新版を確認しています…');
+    // 新しい版のダウンロード（install）が終わってから開き直す。途中で開き直すと新旧のファイルが混ざる
+    let waited = Promise.resolve();
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
       await reg?.update();
+      const sw = reg?.installing || reg?.waiting;
+      if (sw) {
+        waited = new Promise((ok) => {
+          if (sw.state === 'activated') return ok();
+          sw.addEventListener('statechange', () => { if (sw.state === 'activated' || sw.state === 'redundant') ok(); });
+        });
+      }
     } catch {}
-    setTimeout(() => location.reload(), 600);
+    await Promise.race([waited, new Promise((ok) => setTimeout(ok, 15000))]);
+    location.reload();
   }
 
   router.register('settings', {

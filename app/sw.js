@@ -1,7 +1,7 @@
 // Service Worker（オフライン対応）。
 // ファイルを足したら ASSETS に追加し、CACHE_VERSION を上げる。
 // 一覧は tests/sw.test.js が実ファイルと照らし合わせて確認する（docs/release.md の手順も参照）。
-const CACHE_VERSION = 'hibinobori-v11';
+const CACHE_VERSION = 'hibinobori-v12';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './css/base.css', './css/tokens.css',
@@ -23,7 +23,10 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // ブラウザのHTTPキャッシュ（GitHub Pages は10分）を通さずに取り直す。古いファイルと新しいファイルが混ざらないように
+  e.waitUntil(caches.open(CACHE_VERSION)
+    .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -40,7 +43,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     caches.open(CACHE_VERSION).then((c) => c.match(e.request, { ignoreSearch: true }).then((cached) => {
-      const fresh = fetch(e.request).then((res) => {
+      const fresh = fetch(e.request, { cache: 'no-cache' }).then((res) => {
         if (res.ok) c.put(e.request, res.clone());
         return res;
       }).catch(() => cached);

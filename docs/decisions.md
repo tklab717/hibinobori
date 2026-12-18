@@ -164,3 +164,9 @@
 - `task:created` の発行元に F12 を追加（ワンタップで作った修行タスク）。新しいイベントは作っていない（昇段は dot:say とトースト）
 - 集計は保存せずタスクから計算。手入力の記録はしない。山のポイント・XP・HP は F10 のまま
 - sw.js の CACHE_VERSION を v11
+
+## 2026-12-18 更新時に新旧のファイルが混ざらないようにする（sw.js・settings を変更）
+- 理由：F12 公開後「最新版に更新」しても項目を追加できなかった。GitHub Pages の HTTP キャッシュ（10分）と、更新ボタンが install 完了前に開き直すことで、新しい main.js と古い config.js が混ざったため
+- sw.js：install 時は `cache: 'reload'`、裏での取り直しは `cache: 'no-cache'` でHTTPキャッシュを通さない。CACHE_VERSION を v12
+- settings：「最新版に更新する」は新しい Service Worker の有効化を待ってから開き直す（最大15秒）
+- skills：古い config のまま動いたときは黙って失敗せず「更新が途中」と知らせる
