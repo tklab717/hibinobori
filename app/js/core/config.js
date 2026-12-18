@@ -34,6 +34,21 @@ export function stackWeight(min) {               // 積んだ時間（分）→ 
   return 'L';
 }
 
+// 修行の項目（F12：スキルアップ時間の見える化）
+export const SKILL_COLORS = ['cyan', 'violet', 'gold', 'hot', 'ok', 'warn']; // tokens.css の色（--neon-cyan など）
+export const SKILL_DEFAULT_MIN = 30;                  // ワンタップで始めるときの既定の目標（分）
+export const SKILL_WEEKLY_GOALS = [0, 60, 120, 180, 300, 420]; // 週の目標の候補（分。0＝なし）
+export const SKILL_CHART_WEEKS = 12;                  // 詳細画面のグラフ・マス目に出す週数
+export const SKILL_RECENT = 10;                       // 詳細画面の「最近の記録」の件数
+export const SKILL_RANKS = [                           // 項目ごとの累計時間で決まる段位
+  { hours: 0, label: '見習い' },
+  { hours: 10, label: '修行者' },
+  { hours: 30, label: '一人前' },
+  { hours: 100, label: '達人' },
+  { hours: 300, label: '師範' },
+  { hours: 1000, label: '極み' },
+];
+
 // レベル
 export function xpForLevel(level) {     // そのレベルから次へ上がるのに必要な累計XP
   return Math.round(100 * level * (1 + (level - 1) * 0.15));

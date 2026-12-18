@@ -15,6 +15,7 @@ const FEATURES = [
   ['result', () => import('./features/result/index.js')],
   ['mountain', () => import('./features/mountain/index.js')],
   ['cards', () => import('./features/cards/index.js')],
+  ['skills', () => import('./features/skills/index.js')],
   ['dot', () => import('./features/dot/index.js')],
   ['voice', () => import('./features/voice/index.js')],
   ['settings', () => import('./features/settings/index.js')],

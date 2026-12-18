@@ -31,6 +31,7 @@ export function makeTask(input, { now = new Date(), config, idFn = makeId } = {}
   };
   if (kind === 'recovery') task.recoveryKind = RECOVERY_KINDS.includes(input.recoveryKind) ? input.recoveryKind : 'rest';
   if (stack) { task.mode = 'stack'; task.targetMin = task.estimateMin; }
+  if (stack && input.skillId) task.skillId = String(input.skillId); // F12 修行の項目
   if (input.templateId) task.templateId = input.templateId;
   return task;
 }
@@ -79,9 +80,18 @@ export function tasksOfDate(state, date) {
       || String(a.createdAt).localeCompare(String(b.createdAt)));
 }
 
-// 上限に数える件数：その日のクエスト（回復クエストは数えない）
+// 上限に数える件数：その日のクエスト（回復クエストと、F12 修行の項目からのワンタップ修行は数えない）
 export function capCount(state, date) {
-  return tasksOfDate(state, date).filter((t) => t.kind !== 'recovery').length;
+  return tasksOfDate(state, date).filter((t) => t.kind !== 'recovery' && !t.skillId).length;
+}
+
+// F12：タイトルに含まれる修行の項目（アーカイブ以外・名前が長いものを優先）。なければ null
+export function matchSkill(title, skills) {
+  const s = String(title || '').normalize('NFKC').toLowerCase();
+  if (!s.trim()) return null;
+  const list = Object.values(skills || {}).filter((k) => !k.archived && k.name)
+    .sort((a, b) => b.name.length - a.name.length);
+  return list.find((k) => s.includes(String(k.name).normalize('NFKC').toLowerCase())) || null;
 }
 
 export function capInfo(state, date, config) {
