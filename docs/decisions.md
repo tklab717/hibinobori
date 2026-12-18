@@ -153,3 +153,14 @@
 - `STACK_CHOICES` を [30, 60, 90, 120] → [10, 15, 30, 60, 90, 120] に変更
 - 候補の先頭・2番目を既定値に使っていた箇所は、`STACK_DEFAULT_MIN`(30)・`STACK_NEW_DEFAULT_MIN`(60) を追加して置き換え（既定の動きは変えない）
 - タイトルからの自動提案（30分以上の時間表記・キーワード）はそのまま。sw.js の CACHE_VERSION を v10
+
+## 2026-12-18 F12 修行の項目（store.js・config.js・main.js・sw.js・battle・quest を変更）
+- 理由：スキルアップ（＝修行）の項目を登録してワンタップで修行を始め、項目ごとに積んだ時間と期間を見える化するため
+- store.js：`skills: {}` を既定状態に追加、migrate で補う（SCHEMA_VERSION は据え置き）。Task に任意の `skillId`
+- config.js：`SKILL_COLORS`・`SKILL_DEFAULT_MIN`・`SKILL_WEEKLY_GOALS`・`SKILL_CHART_WEEKS`・`SKILL_RECENT`・`SKILL_RANKS`
+- main.js：FEATURES に skills。下のタブに「⏳ 修行」(order 25) を追加し6つに
+- battle：`#/battle?task=<id>&start=1` で目標選択を飛ばしてすぐSTART（中断中なら再開）
+- quest：修行ONのとき項目チップで選べる。タイトルに項目名があれば自動で選ぶ（`matchSkill`）。`skillId` 付きタスクは1日の上限に数えない
+- `task:created` の発行元に F12 を追加（ワンタップで作った修行タスク）。新しいイベントは作っていない（昇段は dot:say とトースト）
+- 集計は保存せずタスクから計算。手入力の記録はしない。山のポイント・XP・HP は F10 のまま
+- sw.js の CACHE_VERSION を v11

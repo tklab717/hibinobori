@@ -14,6 +14,7 @@
   days:     { [dateKey]: Day },        // 'YYYY-MM-DD'
   weeks:    { [weekKey]: Week },       // 'YYYY-Www'
   mountains: { currentId: string|null, climbed: ClimbRecord[] },
+  skills: { [id]: Skill },   // F12 修行の項目
   settings: { sound: true, haptics: true, dotLines: true }  // F10：stackKeepAwake?（修行中も画面を点けたまま。未定義＝OFF）  F11：voice?（ドットの声。未定義＝ON）
 }
 ```
@@ -114,3 +115,20 @@
   // 入手したカードは保存しない。weeks[*].campsReached・summitedAt と mountains.climbed から F07 が計算する
 }
 ```
+
+## 修行の項目（F12）
+```js
+Skill {
+  id: 'sk_…',
+  name: '統計検定',          // 30字まで
+  color: 'cyan',             // config.SKILL_COLORS（cyan/violet/gold/hot/ok/warn）
+  defaultMin: 30,            // ワンタップで始めるときの目標（分）
+  weeklyGoalMin?: 180,       // 週の目標（なしなら項目なし）
+  order: 0,
+  archived?: true,           // 一覧から隠す（記録は残る）
+  createdAt: '…',
+}
+Task { skillId?: 'sk_…' }    // 修行（mode:'stack'）のときだけ。項目からのワンタップ修行・クエスト登録での選択で付く
+```
+- 項目ごとの時間は保存しない。`status:'done'` かつ `mode:'stack'` のタスクの `stackedMin` を `skillId` ごとに毎回集計する
+- `skillId` 付きのタスクは1日の登録上限（capCount）に数えない

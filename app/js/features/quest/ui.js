@@ -2,7 +2,7 @@
 // F03（1日マップ）からは mountQuestPanel(el, { date }) を呼んで埋め込む。
 import {
   makeTask, tasksOfDate, capInfo, needsCapConfirm, addTask, updateTask, deleteTask,
-  postponeTask, setRepeat, deleteTemplate, repeatLabel, suggestStack, isStack,
+  postponeTask, setRepeat, deleteTemplate, repeatLabel, suggestStack, isStack, matchSkill,
   RECOVERY_KINDS, RECOVERY_LABEL, WEEKDAY_LABEL,
 } from './logic.js';
 
@@ -21,7 +21,7 @@ export function mountQuestPanel(el, { date } = {}) {
 
   // 入力中の状態（保存しない）
   // mode: 'sprint'（討伐）/'stack'（修行）。auto＝タイトルからの自動提案で修行にしている。touched＝手で切り替えた（以後は提案しない）
-  const draft = { weight: 'M', kind: 'quest', recoveryKind: 'rest', mode: 'sprint', stackMin: config.STACK_NEW_DEFAULT_MIN, auto: false, touched: false };
+  const draft = { weight: 'M', kind: 'quest', recoveryKind: 'rest', mode: 'sprint', stackMin: config.STACK_NEW_DEFAULT_MIN, auto: false, touched: false, skillId: null, skillAuto: false, skillTouched: false };
   let editingId = null;
   let pendingTitle = null; // 上限確認待ちのタイトル
 
@@ -45,17 +45,46 @@ export function mountQuestPanel(el, { date } = {}) {
 
   // タイトルから修行型を提案（勝手に確定はしない。入力欄の下に「自動提案」と出し、ワンタップで外せる）
   input.addEventListener('input', () => {
-    if (draft.touched || draft.kind === 'recovery') return;
-    const sg = suggestStack(input.value, config);
-    if (sg) {
-      if (draft.mode === 'stack' && draft.auto && draft.stackMin === sg.targetMin) return;
-      Object.assign(draft, { mode: 'stack', stackMin: sg.targetMin, auto: true });
-      renderChips();
-    } else if (draft.auto) {
-      Object.assign(draft, { mode: 'sprint', auto: false });
-      renderChips();
+    const before = JSON.stringify(draft);
+    syncSkill();
+    if (!draft.touched && draft.kind !== 'recovery' && !draft.skillAuto) {
+      const sg = suggestStack(input.value, config);
+      if (sg) Object.assign(draft, { mode: 'stack', stackMin: sg.targetMin, auto: true });
+      else if (draft.auto) Object.assign(draft, { mode: 'sprint', auto: false });
     }
+    if (JSON.stringify(draft) !== before) renderChips();
   });
+
+  // F12：タイトルに修行の項目名があれば自動で選ぶ（手で選んだ／外したら以後は触らない）
+  function syncSkill() {
+    if (draft.skillTouched) return;
+    const k = matchSkill(input.value, store.get().skills);
+    if (k) {
+      const changed = draft.skillId !== k.id;
+      Object.assign(draft, { skillId: k.id, skillAuto: true });
+      if (changed && draft.kind !== 'recovery' && !draft.touched) Object.assign(draft, { mode: 'stack', stackMin: k.defaultMin || draft.stackMin, auto: true });
+    } else if (draft.skillAuto) Object.assign(draft, { skillId: null, skillAuto: false }); // 修行の型は下の提案ロジックが決め直す
+  }
+
+  // F12：修行の項目チップ（項目があるときだけ）
+  function skillChips() {
+    const skills = Object.values(store.get().skills || {}).filter((k) => !k.archived)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    if (!skills.length) return null;
+    return h('div', { class: 'qp-skills', role: 'radiogroup', 'aria-label': '修行の項目' },
+      skills.map((k) => {
+        const on = draft.skillId === k.id;
+        return h('button', {
+          type: 'button', class: `qp-skill c-${k.color}` + (on ? ' on' : ''), role: 'radio', 'aria-checked': String(on),
+          onclick: () => {
+            draft.skillTouched = true; draft.skillAuto = false;
+            draft.skillId = on ? null : k.id;
+            if (!on && k.defaultMin) { draft.stackMin = k.defaultMin; draft.touched = true; draft.auto = false; }
+            renderChips(); input.focus();
+          },
+        }, on && draft.skillAuto ? [k.name, h('small', { class: 'qp-auto' }, '自動 ✕')] : k.name);
+      }));
+  }
 
   function renderChips() {
     chips.innerHTML = '';
@@ -71,6 +100,7 @@ export function mountQuestPanel(el, { date } = {}) {
           type: 'button', class: 'qp-sm' + (draft.stackMin === m ? ' on' : ''), role: 'radio', 'aria-checked': String(draft.stackMin === m),
           onclick: () => { draft.stackMin = m; draft.touched = true; draft.auto = false; renderChips(); input.focus(); },
         }, `${m}分`))),
+      skillChips(),
       h('div', { class: 'qp-stk-hint muted' }, '積んだ時間が増えていく修行。目標前に終えても積んだぶんのごほうび'));
       return;
     }
@@ -116,14 +146,14 @@ export function mountQuestPanel(el, { date } = {}) {
       const stack = draft.mode === 'stack' && draft.kind !== 'recovery';
       created = addTask(d, makeTask({
         title, weight: draft.weight, kind: draft.kind, recoveryKind: draft.recoveryKind, date: day(),
-        ...(stack ? { mode: 'stack', estimateMin: draft.stackMin } : {}),
+        ...(stack ? { mode: 'stack', estimateMin: draft.stackMin, skillId: draft.skillId || undefined } : {}),
       }, { now: time.now(), config }));
     });
     pendingTitle = null;
     renderConfirm();
     input.value = '';
     // 次の入力は初期値（M・通常クエスト）から
-    Object.assign(draft, { weight: 'M', kind: 'quest', mode: 'sprint', auto: false, touched: false });
+    Object.assign(draft, { weight: 'M', kind: 'quest', mode: 'sprint', auto: false, touched: false, skillId: null, skillAuto: false, skillTouched: false });
     renderChips();
     ui.vibrate(15);
     bus.emit('task:created', { task: created });

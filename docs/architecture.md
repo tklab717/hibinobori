@@ -46,6 +46,7 @@ hibinobori/
     │       ├─ cards/        F07 見どころカード・地図リンク
     │       ├─ dot/          F08 相棒キャラ「ドット」
     │       ├─ voice/        F11 ドットの声（音声のお知らせ）
+    │       ├─ skills/       F12 修行の項目（スキルアップ時間の見える化）
     │       └─ settings/     F09 設定・データの書き出し／読み込み
     └─ tests/
         ├─ run.html          テストランナー（ブラウザで開く）
@@ -103,7 +104,7 @@ export function init({ store, bus, router, time, config, ui }) {
 
 | イベント | 発行元 | 中身 | 主な購読先 |
 |---|---|---|---|
-| `task:created` | F01 quest | `{ task }` | daymap, dot |
+| `task:created` | F01 quest / F12 skills（ワンタップ修行） | `{ task }` | daymap, dot |
 | `task:updated` | F01 quest / F03 daymap | `{ task }` | daymap, battle |
 | `task:deleted` | F01 quest | `{ taskId }` | daymap |
 | `task:started` | F02 battle | `{ task, targetMinutes, resumed? }`（resumed=true は中断からの再開） | daymap（実績記録）, dot, hp |
@@ -133,7 +134,8 @@ export function init({ store, bus, router, time, config, ui }) {
 | ルート | 担当 | 内容 |
 |---|---|---|
 | `#/today` | F03 daymap（F01のクエスト一覧を内包） | 1日マップと今日のクエスト |
-| `#/battle` | F02 battle | 出撃（敵の一覧→目標タイムでSTART）・戦闘中のタイマー・撃破リザルト。`#/battle?task=<id>` でその敵の目標タイム選択を開いて表示 |
+| `#/battle` | F02 battle | 出撃（敵の一覧→目標タイムでSTART）・戦闘中のタイマー・撃破リザルト。`#/battle?task=<id>` でその敵の目標タイム選択を開いて表示。`&start=1` を付けると目標選択を飛ばしてすぐSTART（F12） |
+| `#/skills` | F12 skills | 修行の項目（今週の合計・項目カード。タップで修行開始）。`#/skills?id=<id>` で項目の詳細（累計・段位・週の棒グラフ・日のマス目・最近の記録） |
 | `#/mountain` | F06 mountain | 今週の山と標高 |
 | `#/result` | F05 result | 夜のリザルト・記録 |
 | `#/zukan` | F07 cards | 山の図鑑（手に入れた見どころカード・地図で見る） |

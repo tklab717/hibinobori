@@ -49,6 +49,15 @@ export function renderBattle(el, ctx, ctl) {
   // #/battle?task=<id> で開いたら、その敵の目標タイム選択を開いておく
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
   if (q.get('task')) openId = q.get('task');
+  // F12：#/battle?task=<id>&start=1 は目標選択を飛ばしてすぐSTART（修行の項目のワンタップ）
+  if (openId && q.get('start') === '1') {
+    const autoId = openId;
+    try { history.replaceState(null, '', location.href.replace(/[&?]start=1/, '')); } catch { /* 古いブラウザは無視 */ }
+    setTimeout(() => {
+      const s = store.get();
+      if (!activeTask(s) && s.tasks[autoId]) ctl.start(autoId);
+    }, 0);
+  }
 
   function render() {
     const s = store.get();

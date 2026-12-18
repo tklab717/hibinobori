@@ -131,3 +131,10 @@
 /* 修行の目標は候補が6つ。狭い画面でもはみ出さないよう詰めて、入らなければ折り返す */
 .qp-seg-stk { flex-wrap: wrap; max-width: 100%; }
 .qp-seg-stk button { padding: 0 var(--sp-2); }
+
+/* F12 修行の項目チップ */
+.qp-skills { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.qp-skill { --c: var(--neon-cyan); height: 30px; padding: 0 var(--sp-3); border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--bg-2); color: var(--text-2); font-size: var(--fs-s); display: inline-flex; align-items: center; gap: var(--sp-1); }
+.qp-skill.on { color: var(--c); border-color: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 35%, transparent); }
+.qp-skill.c-cyan { --c: var(--neon-cyan); } .qp-skill.c-violet { --c: var(--neon-violet); } .qp-skill.c-gold { --c: var(--gold); }
+.qp-skill.c-hot { --c: var(--hot); } .qp-skill.c-ok { --c: var(--ok); } .qp-skill.c-warn { --c: var(--warn); }

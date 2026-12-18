@@ -5,6 +5,7 @@
 //
 // ほかの画面から出撃させたいときは  location.hash = '#/battle?task=<taskId>'
 // （その敵の目標タイム選択が開いた状態で表示される）
+// '#/battle?task=<taskId>&start=1' なら目標選択を飛ばしてすぐSTART（F12 修行の項目）
 import {
   activeTask, startBattle, defeat, retreat, pauseBattle, resetPaused, extendTarget, battleClock, fmtClock, levelProgress,
   isStack, stackClock,

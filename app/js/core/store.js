@@ -15,6 +15,7 @@ export function defaultState() {
     days: {},
     weeks: {},
     mountains: { currentId: null, climbed: [] },
+    skills: {},          // F12 修行の項目 { [id]: Skill }
     settings: { sound: true, haptics: true, dotLines: true },
   };
 }
@@ -27,6 +28,7 @@ export function migrate(raw) {
   s.player = { ...base.player, ...(raw.player || {}) };
   s.settings = { ...base.settings, ...(raw.settings || {}) };
   s.mountains = { ...base.mountains, ...(raw.mountains || {}) };
+  s.skills = raw.skills && typeof raw.skills === 'object' ? { ...raw.skills } : {};
   // 例: if (raw.version < 2) { ... }
   s.version = SCHEMA_VERSION;
   return s;
