@@ -170,3 +170,8 @@
 - sw.js：install 時は `cache: 'reload'`、裏での取り直しは `cache: 'no-cache'` でHTTPキャッシュを通さない。CACHE_VERSION を v12
 - settings：「最新版に更新する」は新しい Service Worker の有効化を待ってから開き直す（最大15秒）
 - skills：古い config のまま動いたときは黙って失敗せず「更新が途中」と知らせる
+
+## 2026-12-23 F13 修行の積み上がりグラフ（sw.js を変更）
+- 理由：項目ごとの時間が毎日積み上がっていく様子を見たいため（F12 は週ごとの棒と日のマス目だけで、累計の伸びが見えなかった）
+- 新規 `features/skills/grow.js`。集計は `growthSeries`（logic.js）でタスクから毎回計算。保存データ・イベント・config は変更なし
+- sw.js：ASSETS に grow.js を追加、CACHE_VERSION を v13

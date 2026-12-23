@@ -4,6 +4,7 @@ import {
   stackRecords, weekSummary, skillStats, findResumable, makeSkillTask,
   fmtMin, fmtHours, relDay, heatLevel,
 } from './logic.js';
+import { growCard } from './grow.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const COLOR_LABEL = { cyan: 'シアン', violet: 'バイオレット', gold: 'ゴールド', hot: 'ローズ', ok: 'グリーン', warn: 'オレンジ' };
@@ -39,6 +40,7 @@ export function renderSkills(el, ctx) {
   const detailId = q.get('id');
   let sheetOpen = false;
   let greeted = false;
+  let grown = false; // 積み上がりの動きは画面を開いたときの1回だけ
 
   const active = (s) => Object.values(s.tasks || {}).find((t) => t.status === 'active') || null;
 
@@ -125,6 +127,10 @@ export function renderSkills(el, ctx) {
     grid.append(h('button', { type: 'button', class: 'sk-add', onclick: () => openSheet(null) }, h('b', {}, '＋'), '項目を追加'));
     root.append(h('div', { class: 'sk-head' }, h('h2', {}, '修行の項目'), h('small', { class: 'muted' }, 'タップですぐ修行')), grid);
 
+    // 積み上がり（全項目）
+    const grow = growCard({ state: s, now, ui, time, animate: !grown });
+    if (grow) { root.append(grow); grown = true; }
+
     // アーカイブ
     const arch = skillList(s, { archived: true });
     if (arch.length) {
@@ -145,7 +151,9 @@ export function renderSkills(el, ctx) {
     const now = time.now();
     const today = time.dateKey(now);
     const st = skillStats(s, k.id, { now, config });
-    root.append(
+    const grow = growCard({ state: s, skillId: k.id, now, ui, time, animate: !grown });
+    if (grow) grown = true;
+    root.append(...[
       h('div', { class: 'sk-dhead' },
         h('a', { class: 'sk-back', href: '#/skills' }, '‹ 修行'),
         h('button', { type: 'button', class: 'sk-btn', onclick: () => openSheet(k) }, '編集')),
@@ -163,6 +171,7 @@ export function renderSkills(el, ctx) {
         stat('積んだ日', `${st.activeDays}日`),
         stat('週平均', fmtMin(st.weeklyAvgMin)),
         stat('今週', fmtMin(st.weekMin))),
+      grow && h('div', { class: `c-${k.color}` }, grow),
       h('div', { class: 'sk-sec card' }, h('div', { class: 'sk-sec-t' }, '週ごとの修行時間', h('small', { class: 'muted' }, `直近${config.SKILL_CHART_WEEKS}週`)), weekChart(st, k)),
       h('div', { class: 'sk-sec card' }, h('div', { class: 'sk-sec-t' }, '積んだ日', h('small', { class: 'muted' }, '濃いほど長く')), heatGrid(st, k, today)),
       h('div', { class: 'sk-sec card' }, h('div', { class: 'sk-sec-t' }, '最近の記録'),
@@ -171,7 +180,7 @@ export function renderSkills(el, ctx) {
           h('b', { class: 'num' }, fmtMin(r.min)),
           r.reached ? h('span', { class: 'sk-ok' }, '目標達成') : h('span'))))
           : h('p', { class: 'muted' }, 'まだ記録がありません。上のボタンで最初の修行を始めよう')),
-    );
+    ].filter(Boolean)); // null を文字として出さない
   }
 
   function stat(label, value) {

@@ -4,7 +4,7 @@ import { defaultState, migrate } from '../js/core/store.js';
 import * as config from '../js/core/config.js';
 import {
   makeSkill, addSkill, updateSkill, moveSkill, archiveSkill, deleteSkill, skillList,
-  stackRecords, weekSummary, skillStats, rankOf, findResumable, makeSkillTask, fmtMin, relDay, heatLevel,
+  stackRecords, weekSummary, skillStats, rankOf, findResumable, makeSkillTask, fmtMin, relDay, heatLevel, growthSeries,
 } from '../js/features/skills/logic.js';
 import { makeTask, capCount, matchSkill } from '../js/features/quest/logic.js';
 import { startBattle, defeat } from '../js/features/battle/logic.js';
@@ -156,4 +156,34 @@ test('skills: 表示用の書式', () => {
   assert.equal(relDay('2026-12-15', '2026-12-18'), '3日前');
   assert.equal(relDay(null, '2026-12-18'), 'まだ');
   assert.deepEqual([0, 10, 20, 45, 90].map(heatLevel), [0, 1, 2, 3, 4]);
+});
+
+// ---------- F13 積み上がり ----------
+test('F13: 前の日までの分に、その日の分が積み上がる（休んだ日は横ばい）', () => {
+  const { s, ids: [a, b] } = withSkills('統計', '英語');
+  [done(a, '2026-12-14', 30), done(a, '2026-12-16', 20), done(b, '2026-12-16', 10), done(a, '2026-12-18', 60), done(null, '2026-12-17', 5),
+    { ...done(a, '2026-12-18', 99), status: 'todo' }].forEach((t) => { s.tasks[t.id] = t; });
+  const g = growthSeries(s, { days: 30, now: NOW, order: [b, a] });
+  assert.equal(g.points.length, 7, '始めたばかりは7日分の幅');
+  assert.deepEqual(g.ids, [b, a, null], '並びは order、その他は最後');
+  assert.deepEqual(g.points.map((p) => p.total), [0, 0, 30, 30, 60, 65, 125]);
+  assert.deepEqual(g.points.map((p) => p.add), [0, 0, 30, 0, 30, 5, 60]);
+  assert.deepEqual(g.points.at(-1).parts, [{ id: b, cum: 10, add: 0 }, { id: a, cum: 110, add: 60 }, { id: null, cum: 5, add: 0 }]);
+  const one = growthSeries(s, { skillId: a, now: NOW });
+  assert.equal(one.points.at(-1).total, skillStats(s, a, { now: NOW, config }).totalMin, '全期間は累計と一致');
+});
+
+test('F13: 期間で区切ると期間の始まりから積む・長い期間はまとめる・記録なしは空', () => {
+  const { s, ids: [a, b] } = withSkills('統計', '英語');
+  [done(a, '2026-08-01', 40), done(a, '2026-12-05', 25), done(a, '2026-12-04', 99), done(a, '2026-12-18', 15)].forEach((t) => { s.tasks[t.id] = t; });
+  const two = growthSeries(s, { days: 14, now: NOW });
+  assert.equal(two.points.length, 14);
+  assert.equal(two.points[0].date, '2026-12-05');
+  assert.equal(two.points.at(-1).total, 40);
+  const all = growthSeries(s, { days: 0, now: NOW });
+  assert.ok(all.bucketDays > 1 && all.points.length <= 45);
+  assert.equal(all.points[0].start, '2026-08-01');
+  assert.equal(all.points.at(-1).date, '2026-12-18');
+  assert.equal(all.points.at(-1).total, 179);
+  assert.equal(growthSeries(s, { skillId: b, now: NOW }).points.length, 0);
 });

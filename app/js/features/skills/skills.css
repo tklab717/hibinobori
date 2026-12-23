@@ -128,6 +128,31 @@
 .sk-recent li:last-child { border-bottom: 0; }
 .sk-ok { font-size: var(--fs-xs); color: var(--gold); }
 
+/* 積み上がり（F13） */
+.sk-grow .sk-sec-t { align-items: center; }
+.sk-grow-range { display: flex; gap: var(--sp-1); }
+.sk-grow-range button { height: 32px; padding: 0 var(--sp-3); border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--bg-2); color: var(--text-2); font-size: var(--fs-xs); }
+.sk-grow-range button.on { color: var(--text); border-color: var(--neon-cyan); }
+.sk-grow-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); font-size: var(--fs-s); }
+.sk-grow-read b { font-size: var(--fs-xl); line-height: 1.2; }
+.sk-grow-add { flex-basis: 100%; min-height: 1.5em; color: var(--text-2); } /* 常に2行目。選ぶ日を変えてもグラフの位置が動かない */
+.sk-grow-add.up { color: var(--ok); }
+.sk-grow-svg { touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.sk-grow-svg:focus { outline: none; }
+.sk-grow-svg:focus-visible { outline: 1px solid var(--neon-cyan); outline-offset: 2px; }
+.sk-grow-guide { fill: var(--text); opacity: .1; }
+.sk-grow-old, .sk-grow-new { fill: var(--c); }
+.sk-grow-old { opacity: .45; }
+.sk-grow-svg.anim .sk-grow-col { transform-box: fill-box; transform-origin: 50% 100%; animation: sk-grow .45s ease-out backwards; }
+@keyframes sk-grow { from { transform: scaleY(0); } }
+.sk-grow-legend > div { display: grid; grid-template-columns: 10px 1fr auto auto; align-items: center; gap: var(--sp-2); padding: var(--sp-1) 0; font-size: var(--fs-s); }
+.sk-grow-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.sk-grow-legend span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk-grow-legend small { color: var(--ok); font-size: var(--fs-xs); }
+.sk-grow-legend b { min-width: 84px; text-align: right; }
+.sk-grow-note { margin: 0; font-size: var(--fs-xs); }
+@media (prefers-reduced-motion: reduce) { .sk-grow-svg.anim .sk-grow-col { animation: none; } }
+
 /* 登録・編集シート */
 .sk-sheet-back { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .55); display: flex; align-items: flex-end; justify-content: center; }
 .sk-sheet {

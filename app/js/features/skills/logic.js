@@ -163,6 +163,47 @@ export function skillStats(state, skillId, { now = new Date(), config } = {}) {
   };
 }
 
+// ---------- 積み上がり（F13） ----------
+const GROW_MIN_DAYS = 7;   // 始めたばかりでも最低この日数の幅で見せる
+const GROW_MAX_COLS = 45;  // 柱がこれより多くなるときは数日ずつまとめる
+
+// 日ごとの積み上がり。days=0 は全期間。期間の始まりを0として積む（全期間なら累計と一致）
+// 戻り値 points: [{ start, date, total, add, parts: [{ id, cum, add }] }]（古い→今日。id=null は「その他」）
+export function growthSeries(state, { skillId, days = 0, now = new Date(), order = [] } = {}) {
+  const today = dateKey(now);
+  const known = state.skills || {};
+  let recs = stackRecords(state)
+    .filter((r) => r.date <= today && r.min > 0)
+    .map((r) => ({ ...r, id: r.skillId && known[r.skillId] ? r.skillId : null }));
+  if (skillId) recs = recs.filter((r) => r.id === skillId);
+  if (!recs.length) return { points: [], ids: [], bucketDays: 1 };
+
+  const minStart = dateKey(addDays(now, -(GROW_MIN_DAYS - 1)));
+  if (days) { const from = dateKey(addDays(now, -(days - 1))); recs = recs.filter((r) => r.date >= from); }
+  const first = recs.reduce((m, r) => (r.date < m ? r.date : m), minStart);
+  const nDays = Math.round((parseDateKey(today) - parseDateKey(first)) / DAY) + 1;
+  const bucketDays = nDays > GROW_MAX_COLS ? Math.ceil(nDays / GROW_MAX_COLS) : 1;
+  const nCols = Math.ceil(nDays / bucketDays);
+
+  const present = new Set(recs.map((r) => r.id));
+  const ids = [...order.filter((i) => present.has(i)), ...[...present].filter((i) => i && !order.includes(i)), ...(present.has(null) ? [null] : [])];
+  const cum = new Map(ids.map((i) => [i, 0]));
+  const points = [];
+  for (let c = 0; c < nCols; c++) { // 最後の柱が必ず今日で終わるようにそろえる
+    const end = dateKey(addDays(now, -bucketDays * (nCols - 1 - c)));
+    const startRaw = dateKey(addDays(now, -bucketDays * (nCols - c) + 1));
+    const start = startRaw < first ? first : startRaw;
+    const mine = recs.filter((r) => r.date >= start && r.date <= end);
+    const parts = ids.map((i) => {
+      const add = sum(mine.filter((r) => r.id === i));
+      cum.set(i, cum.get(i) + add);
+      return { id: i, cum: cum.get(i), add };
+    });
+    points.push({ start, date: end, add: sum(mine), total: parts.reduce((m, p) => m + p.cum, 0), parts });
+  }
+  return { points, ids, bucketDays };
+}
+
 // ---------- ワンタップ修行 ----------
 // 今日の、その項目の未完了タスク（中断中を優先）。なければ null
 export function findResumable(state, skillId, today) {
