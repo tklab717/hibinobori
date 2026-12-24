@@ -167,15 +167,39 @@ export function skillStats(state, skillId, { now = new Date(), config } = {}) {
 const GROW_MIN_DAYS = 7;   // 始めたばかりでも最低この日数の幅で見せる
 const GROW_MAX_COLS = 45;  // 柱がこれより多くなるときは数日ずつまとめる
 
+const GROW_MIN_WEEKS = 4;  // 週ごとも、始めたばかりなら最低この週数の幅で見せる
+
+// 積み上がりに使う記録（今日まで・0分は除く）。消えた項目・項目なしは id=null（その他）
+function growRecords(state, skillId, today) {
+  const known = state.skills || {};
+  const recs = stackRecords(state)
+    .filter((r) => r.date <= today && r.min > 0)
+    .map((r) => ({ ...r, id: r.skillId && known[r.skillId] ? r.skillId : null }));
+  return skillId ? recs.filter((r) => r.id === skillId) : recs;
+}
+
+// 期間の並び spans [{ start, date }]（古い→新しい）に沿って積み上げる
+function accumulate(recs, spans, order) {
+  const present = new Set(recs.map((r) => r.id));
+  const ids = [...order.filter((i) => present.has(i)), ...[...present].filter((i) => i && !order.includes(i)), ...(present.has(null) ? [null] : [])];
+  const cum = new Map(ids.map((i) => [i, 0]));
+  const points = spans.map(({ start, date }) => {
+    const mine = recs.filter((r) => r.date >= start && r.date <= date);
+    const parts = ids.map((i) => {
+      const add = sum(mine.filter((r) => r.id === i));
+      cum.set(i, cum.get(i) + add);
+      return { id: i, cum: cum.get(i), add };
+    });
+    return { start, date, add: sum(mine), total: parts.reduce((m, p) => m + p.cum, 0), parts };
+  });
+  return { points, ids };
+}
+
 // 日ごとの積み上がり。days=0 は全期間。期間の始まりを0として積む（全期間なら累計と一致）
 // 戻り値 points: [{ start, date, total, add, parts: [{ id, cum, add }] }]（古い→今日。id=null は「その他」）
 export function growthSeries(state, { skillId, days = 0, now = new Date(), order = [] } = {}) {
   const today = dateKey(now);
-  const known = state.skills || {};
-  let recs = stackRecords(state)
-    .filter((r) => r.date <= today && r.min > 0)
-    .map((r) => ({ ...r, id: r.skillId && known[r.skillId] ? r.skillId : null }));
-  if (skillId) recs = recs.filter((r) => r.id === skillId);
+  let recs = growRecords(state, skillId, today);
   if (!recs.length) return { points: [], ids: [], bucketDays: 1 };
 
   const minStart = dateKey(addDays(now, -(GROW_MIN_DAYS - 1)));
@@ -184,24 +208,27 @@ export function growthSeries(state, { skillId, days = 0, now = new Date(), order
   const nDays = Math.round((parseDateKey(today) - parseDateKey(first)) / DAY) + 1;
   const bucketDays = nDays > GROW_MAX_COLS ? Math.ceil(nDays / GROW_MAX_COLS) : 1;
   const nCols = Math.ceil(nDays / bucketDays);
-
-  const present = new Set(recs.map((r) => r.id));
-  const ids = [...order.filter((i) => present.has(i)), ...[...present].filter((i) => i && !order.includes(i)), ...(present.has(null) ? [null] : [])];
-  const cum = new Map(ids.map((i) => [i, 0]));
-  const points = [];
+  const spans = [];
   for (let c = 0; c < nCols; c++) { // 最後の柱が必ず今日で終わるようにそろえる
-    const end = dateKey(addDays(now, -bucketDays * (nCols - 1 - c)));
-    const startRaw = dateKey(addDays(now, -bucketDays * (nCols - c) + 1));
-    const start = startRaw < first ? first : startRaw;
-    const mine = recs.filter((r) => r.date >= start && r.date <= end);
-    const parts = ids.map((i) => {
-      const add = sum(mine.filter((r) => r.id === i));
-      cum.set(i, cum.get(i) + add);
-      return { id: i, cum: cum.get(i), add };
-    });
-    points.push({ start, date: end, add: sum(mine), total: parts.reduce((m, p) => m + p.cum, 0), parts });
+    const start = dateKey(addDays(now, -bucketDays * (nCols - c) + 1));
+    spans.push({ start: start < first ? first : start, date: dateKey(addDays(now, -bucketDays * (nCols - 1 - c))) });
   }
-  return { points, ids, bucketDays };
+  return { ...accumulate(recs, spans, order), bucketDays };
+}
+
+// 1週間（月〜日）ごとの積み上がり。add＝その週の時間、total＝その週までの累計（始めてから）
+export function weeklySeries(state, { skillId, now = new Date(), order = [] } = {}) {
+  const recs = growRecords(state, skillId, dateKey(now));
+  if (!recs.length) return { points: [], ids: [], bucketDays: 7 };
+  const thisWeek = weekStart(now);
+  const firstWeek = weekStart(parseDateKey(recs.reduce((m, r) => (r.date < m ? r.date : m), recs[0].date)));
+  const nWeeks = Math.max(GROW_MIN_WEEKS, Math.round((thisWeek - firstWeek) / (7 * DAY)) + 1);
+  const spans = [];
+  for (let i = nWeeks - 1; i >= 0; i--) {
+    const d = addDays(thisWeek, -7 * i);
+    spans.push({ start: dateKey(d), date: dateKey(addDays(d, 6)) });
+  }
+  return { ...accumulate(recs, spans, order), bucketDays: 7 };
 }
 
 // ---------- ワンタップ修行 ----------

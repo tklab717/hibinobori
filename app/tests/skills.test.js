@@ -4,7 +4,7 @@ import { defaultState, migrate } from '../js/core/store.js';
 import * as config from '../js/core/config.js';
 import {
   makeSkill, addSkill, updateSkill, moveSkill, archiveSkill, deleteSkill, skillList,
-  stackRecords, weekSummary, skillStats, rankOf, findResumable, makeSkillTask, fmtMin, relDay, heatLevel, growthSeries,
+  stackRecords, weekSummary, skillStats, rankOf, findResumable, makeSkillTask, fmtMin, relDay, heatLevel, growthSeries, weeklySeries,
 } from '../js/features/skills/logic.js';
 import { makeTask, capCount, matchSkill } from '../js/features/quest/logic.js';
 import { startBattle, defeat } from '../js/features/battle/logic.js';
@@ -186,4 +186,20 @@ test('F13: 期間で区切ると期間の始まりから積む・長い期間は
   assert.equal(all.points.at(-1).date, '2026-12-18');
   assert.equal(all.points.at(-1).total, 179);
   assert.equal(growthSeries(s, { skillId: b, now: NOW }).points.length, 0);
+});
+
+test('F13: 週ごと（月〜日）に、その週の時間とその週までの積算が出る', () => {
+  const { s, ids: [a, b] } = withSkills('統計', '英語');
+  [done(a, '2026-11-15', 40), done(a, '2026-11-16', 20), done(b, '2026-12-13', 30), done(a, '2026-12-14', 15), done(a, '2026-12-18', 60)].forEach((t) => { s.tasks[t.id] = t; });
+  const w = weeklySeries(s, { now: NOW, order: [a, b] });
+  assert.equal(w.points[0].start, '2026-11-09', '最初の記録（日曜）の週の月曜から');
+  assert.equal(w.points.at(-1).start, '2026-12-14');
+  assert.equal(w.points.at(-1).date, '2026-12-20');
+  assert.deepEqual(w.points.map((p) => p.add), [40, 20, 0, 0, 30, 75]);
+  assert.deepEqual(w.points.map((p) => p.total), [40, 60, 60, 60, 90, 165]);
+  assert.equal(w.points.at(-1).add, weekSummary(s, NOW).totalMin, '今週の合計と一致');
+  const one = weeklySeries(s, { skillId: b, now: NOW });
+  assert.equal(one.points.length, 4, '始めたばかりは4週分の幅');
+  assert.equal(one.points.at(-1).total, 30);
+  assert.equal(weeklySeries(defaultState(), { now: NOW }).points.length, 0);
 });

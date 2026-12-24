@@ -175,3 +175,7 @@
 - 理由：項目ごとの時間が毎日積み上がっていく様子を見たいため（F12 は週ごとの棒と日のマス目だけで、累計の伸びが見えなかった）
 - 新規 `features/skills/grow.js`。集計は `growthSeries`（logic.js）でタスクから毎回計算。保存データ・イベント・config は変更なし
 - sw.js：ASSETS に grow.js を追加、CACHE_VERSION を v13
+
+## 2026-12-24 F13 積み上がりに「週ごと」を追加（sw.js を変更）
+- 理由：1週間ごとの修行時間と積算時間を見たいため
+- 集計は `weeklySeries`（logic.js）。保存データ・イベント・config は変更なし。sw.js の CACHE_VERSION を v14
